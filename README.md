@@ -11,11 +11,11 @@ AI-XF-aware agents read the same files and see more.
 
 | | |
 |---|---|
-| **Spec** | [`SPEC.md`](./SPEC.md) — v0.5, draft |
-| **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
+| **Spec** | [`SPEC.md`](./SPEC.md) — v0.5 released; v0.6 proposed (one resolution order across bundles) |
+| **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12), canonical form and withheld links (E13–E14), resolution order with an independent implementation (E15); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
 | **Curation policy** (non-normative) | [`CURATOR.md`](./CURATOR.md) — seven rules and four numbers to paste into an agent's instructions |
 | **Worked example** | [`examples/`](./examples/) — passes the validator at Level 3 |
-| **Validator** | [`tools/ai-xf-validate.py`](./tools/ai-xf-validate.py) — conformance ladder, `--stats` (curation health and freshness), `--federation`; no dependencies |
+| **Validator** | [`tools/ai-xf-validate.py`](./tools/ai-xf-validate.py) — conformance ladder, `--stats` (curation health and freshness), `--federation`, `--resolve` (explains how one link resolves); no dependencies |
 | **Canonical form** (v0.5) | [`tools/ai-xf-canon.py`](./tools/ai-xf-canon.py) — writes the one canonical serialisation of a concept and its `sha256:` content hash (SPEC §5.7, Appendix D); needs PyYAML |
 
 ---
@@ -36,7 +36,7 @@ tombstone that says so, rather than deleting it. Everything stays "just files".
 
 ## What AI-XF adds to OKF
 
-| Capability | OKF v0.2 | AI-XF v0.4 |
+| Capability | OKF v0.2 | AI-XF v0.5 |
 |---|---|---|
 | Markdown + YAML, human-readable, git-diffable | ✅ | ✅ |
 | Only `type` required | ✅ | ✅ (Level 0) |
@@ -53,6 +53,9 @@ tombstone that says so, rather than deleting it. Everything stays "just files".
 | Curation activity | prose `log.md` | controlled leading-word vocabulary, so a bundle can report its own Update : Creation ratio |
 | Binary assets | opaque URIs | **content-hash identity** and embedding pointers (`media`) |
 | Multiple teams | one bundle at a time | **federation**: namespaces, `namespace/id` and `ai-xf://namespace/id` links, shared vocabularies, a consumer manifest with per-bundle provenance (`ref` or OCI `digest`), a resolution rule that never crosses a bundle boundary silently, and `imported` copies that do not inherit trust |
+| Name resolution across bundles | — | *(v0.6, proposed)* one written order: own bundle by id then alias, then other bundles by id then alias, in byte order or a declared `precedence`; a nested bundle is a separate bundle |
+| Serialisation | any YAML that parses | **canonical form** and a `sha256:` content hash, so files, databases and importers write the same bytes for the same concept |
+| Restricted links | a link names its target, or is silently dropped | **withheld marker** `{withheld: n}`: a count of removed links that names nothing |
 | Bundle manifest | — | `manifest.ai-xf.yaml` |
 | OKF interoperability | n/a | **guaranteed**: every AI-XF bundle is a valid OKF bundle |
 
@@ -95,8 +98,23 @@ base: in from Confluence or SharePoint Word files, where a naive conversion
 kept at most a third of what mattered and leaked a restricted page (E11); up
 into Postgres for a department, where concurrent writers, not size, force the
 move, and the bundle becomes an export (E10); and across into another system's
-database (E12). Each one is a list of what the format still needs, in
-[`RESULTS.md`](./experiments/RESULTS.md).
+database (E12). Each one ended with a list of what the format still needed,
+in [`RESULTS.md`](./experiments/RESULTS.md).
+
+**v0.5 and the proposed v0.6 answer those lists.** A database that stores a
+concept as fields could not give back the file it was given, so v0.5 defines one
+canonical serialisation and a content hash over it. Two independent
+implementations, in Python and TypeScript, wrote identical bytes for 273
+concepts from five producers and a hand-written hostile set, after one pre-registered run failed on numbers
+and the rule was fixed (E13). A migration or an export sometimes has to drop a
+link the reader may not see, so v0.5 adds a marker that counts withheld links
+without naming them; on two real bundles the names of withheld targets fell from
+318 mentions to none (E14). Finally, a reader pointed out that two consumers
+holding the same bundles could still resolve a name differently. Checking the
+rule found five such gaps, including a locale sort order and nested bundles.
+The proposed v0.6 writes down one order, and an implementation built by an
+independent agent from the text alone agreed with the reference on 25 of 25
+cases (E15).
 
 The format still cannot make a curator behave. That is policy, and it ships
 separately as [`CURATOR.md`](./CURATOR.md): search by meaning before writing,
@@ -193,6 +211,8 @@ python3 tools/ai-xf-validate.py path/to/bundle --level 3
 python3 tools/ai-xf-validate.py path/to/bundle --json
 python3 tools/ai-xf-validate.py path/to/bundle --stats    # curation health
 python3 tools/ai-xf-validate.py path/to/bundle --level 3 --federation federation.ai-xf.yaml
+python3 tools/ai-xf-validate.py federation.ai-xf.yaml --resolve <namespace> <concept.md> <to>   # how one link resolves
+uv run --with pyyaml python3 tools/ai-xf-canon.py check path/to/bundle                         # canonical form
 ```
 
 `--stats` never affects pass/fail. It reports trust tiers, staleness, open and
@@ -252,7 +272,9 @@ and v0.4.1), and the validator still reads those spellings.
 
 ## Status
 
-AI-XF v0.5 is a draft designed for backward-compatible growth. Every v0.4 bundle
+AI-XF v0.5 is a draft designed for backward-compatible growth, and v0.6 is
+proposed in [`SPEC.md`](./SPEC.md) §13: it changes how a name resolves only where
+the v0.5 text was silent. Every v0.4 bundle
 is a valid v0.5 bundle (canonical form is a SHOULD, never a reason to reject),
 every v0.3 bundle a valid v0.4 one, and every v0.2 bundle a valid v0.3 one; v0.1 bundles
 remain valid input, with their deprecated fields (`timestamp`,
@@ -269,7 +291,9 @@ typed relationships (#16, #22) and timestamps (#24).
 
 Two of its producers are the author's own (a notes-vault exporter, and
 Longview, a news-intelligence service that exports and imports bundles), and
-it has been tested against one independent OKF tool, KnowledgeX (E9). That
-still makes it a published hypothesis rather than a standard. Feedback, alternative implementations and
+it has been tested against one independent OKF tool, KnowledgeX (E9). Its
+canonical form has two implementations, and its resolution order was
+implemented a second time, from the text alone, by an independent AI agent
+(E15). That still makes it a published hypothesis rather than a standard. Feedback, alternative implementations and
 conformance cases are welcome; see [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 MIT licensed.
