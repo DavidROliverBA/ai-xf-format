@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 AI-XF is a **specification** rather than an application: a markdown + YAML-frontmatter format for curated knowledge bundles, defined as a strict superset of the Open Knowledge Format (OKF) v0.3 (`open-knowledge-format/open-knowledge-format`; the original Google repo has been read-only since 2026-11-18). The deliverables are documents, a reference validator and evidence:
 
-- `SPEC.md`: the normative spec (v0.5 released, v0.6 proposed, including the OKF v0.3 rebase). The changelog is in §13.
+- `SPEC.md`: the normative spec (v0.6 released 2026-11-28, including the OKF v0.3 rebase). The changelog is in §13.
 - `CURATOR.md`: non-normative curation policy.
 - `examples/`: the worked bundle. It must pass at Level 3, and it doubles as the `payments` namespace in the experiments.
 - `tools/ai-xf-validate.py`: the reference validator. `tools/ai-xf-canon.py` is the reference canonicaliser (SPEC §5.7, Appendix D; needs PyYAML).

@@ -1,15 +1,13 @@
 # AI-XF — AI eXchange Format
 
-**Version:** 0.5
+**Version:** 0.6
 **Status:** Draft
-**Date:** 2026-10-03
-**Supersedes:** v0.4 (2026-09-26)
-**Proposed:** v0.6 (2026-10-04, extended 2026-11-28): one resolution order, and the
-compatibility target moved to OKF v0.3. Rules marked *(v0.6, proposed)* are part of it (§13).
+**Date:** 2026-11-28
+**Supersedes:** v0.5 (2026-10-03)
 
 AI-XF is an open, vendor-neutral format for representing curated knowledge so that
 humans and AI agents can produce and consume it without a translation layer. It
-is a **strict superset of the Open Knowledge Format (OKF) v0.3** *(v0.6, proposed;
+is a **strict superset of the Open Knowledge Format (OKF) v0.3** *(v0.6;
 v0.5 targets OKF v0.2)*: every
 conformant AI-XF bundle is also a conformant OKF bundle, so AI-XF content degrades
 gracefully to OKF-only consumers while AI-XF-aware consumers get a richer model —
@@ -61,7 +59,7 @@ control, parseable without a bespoke SDK, portable across tools and time.
 
 ## 2. Relationship to OKF (the compatibility contract)
 
-AI-XF is defined as a superset of **OKF v0.3** *(v0.6, proposed; AI-XF v0.3 to v0.5
+AI-XF is defined as a superset of **OKF v0.3** *(v0.6; AI-XF v0.3 to v0.5
 targeted OKF v0.2)*. The contract is:
 
 - **Every AI-XF concept file MUST be a valid OKF concept file** — parseable YAML
@@ -79,7 +77,7 @@ targeted OKF v0.2)*. The contract is:
 - **AI-XF producers MUST also emit plain markdown body links** for every typed
   relationship (see §6.4). This guarantees an OKF-only consumer still sees the
   graph edge, even though it cannot see the edge's *type*.
-- **Extension key names** *(v0.6, proposed)*. OKF v0.3 §4.1 promises never to
+- **Extension key names** *(v0.6)*. OKF v0.3 §4.1 promises never to
   define a key starting `x-`, and asks producers to name their own keys
   `x-<producer>-<name>`. AI-XF's keys (`id`, `aliases`, `provenance`, `links`,
   `media`) predate that convention and keep their names: renaming them would
@@ -130,7 +128,7 @@ my-bundle/
   non-empty `type` is a **concept**. A `.md` file with no frontmatter, or no
   `type`, is not a concept: consumers skip it and validators SHOULD warn, as OKF
   v0.3 §3.2 says. This lets a bundle carry `README.md`, `AGENTS.md` or
-  `SKILL.md`. *(v0.6, proposed; earlier versions treated every such file as a
+  `SKILL.md`. *(v0.6; earlier versions treated every such file as a
   concept.)*
 - Reserved filenames are `index.md`, `log.md` (inherited from OKF) and, at the
   bundle root only, `manifest.ai-xf.yaml` (AI-XF). Reserved files are never
@@ -245,7 +243,7 @@ as `examples/concepts/payment-service.md` does.
 | `verified` | list of maps | Verification events, each with an actor `by` and an `at`; an event missing either is ignored (OKF v0.3 §5.2). Only events at or after `generated.at` give a trust tier (§7.1). |
 | `sources` | list of maps | Provenance of the content (OKF v0.2): each entry has a REQUIRED `resource` and an optional `id` used as a footnote label for per-claim attribution (§7.4). Replaces the v0.1 body `# Citations` list. |
 | `status` | string | Lifecycle state (OKF v0.2): `draft`, `stable` or `deprecated`. Absent ⇒ `stable`. Any other value is not `stable`: consumers filtering to current knowledge leave the concept out (OKF v0.3 §5.4). |
-| `superseded_by` | path | The concept that replaces this one, as one path (§6.1); meaningful only with `status: deprecated` (OKF v0.3 §5.4). *(v0.6, proposed)* |
+| `superseded_by` | path | The concept that replaces this one, as one path (§6.1); meaningful only with `status: deprecated` (OKF v0.3 §5.4). *(v0.6)* |
 | `stale_after` | timestamp (§5.6) | Absolute instant from which the content SHOULD be treated as stale (OKF v0.2). A value that does not parse is never fresh (OKF v0.3 §5.5). |
 | `timestamp` | ISO 8601 datetime | **Deprecated** (OKF v0.1). Read as a fallback for `generated.at`; do not emit in new bundles. |
 
@@ -272,7 +270,7 @@ MUST NOT be written twice; values that look like numbers or booleans SHOULD be
 quoted; and custom YAML tags SHOULD NOT be used. The body is CommonMark with GFM
 tables and `[^label]` footnotes.
 
-### 5.6 Timestamps (v0.4.3; aligned with OKF v0.3 in v0.6, proposed)
+### 5.6 Timestamps (v0.4.3; aligned with OKF v0.3 in v0.6)
 
 A timestamp-valued key has one of the two RFC 3339 forms OKF v0.3 §5 allows,
 and no other: a **date-time with an explicit offset**, for example
@@ -357,11 +355,11 @@ map:
 | `at` | ISO 8601 datetime (§5.6) | MAY | When the edge was asserted. *(v0.3)* |
 | `state` | `open` \| `resolved` | MAY | Lifecycle of a `contradicts` edge (§6.5). Meaningless on other rels; consumers MUST ignore it there. *(v0.3)* |
 | `resolved` | map | MAY | How a contradiction was settled: `by`, `at`, and optional `outcome` (§6.5). *(v0.3)* |
-| `verified` | list of maps | MAY | Verification events for **this edge**, same shape and actor convention as the concept-level field (§7.1). An edge's trust tier is derived from it exactly as a concept's is, with the edge's own `at` in the place of `generated.at`: an event before the edge was last asserted is not current. An edge with no `verified` is unverified even when its concept is human-reviewed. *(v0.4; currency v0.6, proposed)* |
+| `verified` | list of maps | MAY | Verification events for **this edge**, same shape and actor convention as the concept-level field (§7.1). An edge's trust tier is derived from it exactly as a concept's is, with the edge's own `at` in the place of `generated.at`: an event before the edge was last asserted is not current. An edge with no `verified` is unverified even when its concept is human-reviewed. *(v0.4; currency v0.6)* |
 
 A link asserts a **directed** edge from the containing concept to `to`.
 
-**Reading a `to` value (v0.6, proposed).** Consumers classify `to` by its text
+**Reading a `to` value (v0.6).** Consumers classify `to` by its text
 alone, never by which bundles they hold. The first rule that matches decides:
 a value starting `ai-xf://` is a qualified reference (§9.2); a value ending in
 `.md`, or starting `/`, `./` or `../`, is a path; a value of the form
@@ -520,7 +518,7 @@ rules below keep every historical reference resolving.
 **Split.** When concept C is carved out of concept A, C declares
 `split-from: A`. A keeps its `id`. Nothing is deprecated.
 
-**Successor pointer (v0.6, proposed).** OKF v0.3 §5.4 gives a deprecated
+**Successor pointer (v0.6).** OKF v0.3 §5.4 gives a deprecated
 concept one field that names its replacement, `superseded_by`, a path (§6.1).
 Following §2, AI-XF adopts it: a deprecated concept with a successor SHOULD
 carry `superseded_by` as well as its `superseded-by` or `merged-into` edge, and
@@ -579,7 +577,7 @@ people) and `process:` (an automated process). Consumers MUST accept any other
 scheme and read it as non-human. AI-XF uses the same actors for `links[].by`,
 `links[].resolved.by` and `links[].verified[].by`.
 
-**Trust tiers come from current events only** *(v0.6, proposed; OKF v0.3
+**Trust tiers come from current events only** *(v0.6; OKF v0.3
 §5.3)*. A verification event is **current** when its `at` is at or after
 `generated.at`, or when the concept has no `generated`. Consumers MUST derive
 the tier from current events alone: no current event gives **unverified**;
@@ -752,7 +750,7 @@ manifest (§10.3): a lowercase kebab-case string, unique within the federation,
 stable for the life of the bundle. The namespace is an identifier, not a path;
 renaming it breaks every inbound reference, exactly like renaming an `id`.
 
-**Nested bundles (v0.6, proposed).** A directory below a bundle's root that holds
+**Nested bundles (v0.6).** A directory below a bundle's root that holds
 its own `manifest.ai-xf.yaml` is the root of a separate bundle. It and everything
 under it are not part of the enclosing bundle: its concepts' ids, aliases and
 paths belong to the inner bundle only, whether or not a consumer holds it. A team
@@ -794,7 +792,7 @@ typed link.
 See the [orders event stream](ai-xf://data-eng/orders-events).
 ```
 
-**Resolution in a federation (v0.4; order made exact in v0.6, proposed).** A
+**Resolution in a federation (v0.4; order made exact in v0.6).** A
 consumer holding several bundles resolves a link from a concept in the
 *containing bundle* as follows.
 
@@ -902,7 +900,7 @@ bundles:
   repository that holds it; `path` (path sources) is relative to the federation
   manifest. Both point at the directory containing `manifest.ai-xf.yaml`.
 - Two entries MUST NOT share a `namespace`.
-- `precedence` (optional, v0.6 proposed) is a list of namespaces that are tried
+- `precedence` (optional, v0.6) is a list of namespaces that are tried
   first, in the listed order, when an unqualified reference is not found in its
   own bundle (§9.2). It MUST NOT name a namespace twice; a consumer keeps the
   first occurrence. Names the federation does not hold are ignored.
@@ -978,7 +976,7 @@ claim of this section.
 
 - An `index.md` below the bundle root MUST NOT contain frontmatter.
 - The bundle-root `index.md` MAY carry frontmatter with OKF v0.3 §8.1's bundle
-  metadata, and producers SHOULD write it *(v0.6, proposed)*:
+  metadata, and producers SHOULD write it *(v0.6)*:
 
   ```yaml
   ---
@@ -1066,7 +1064,7 @@ NOT.
 
 The manifest carries what OKF does not: identity, conformance level and
 vocabularies. Where both files describe the bundle, OKF's root `index.md` is
-the definition *(v0.6, proposed)*. The manifest's `description` SHOULD repeat
+the definition *(v0.6)*. The manifest's `description` SHOULD repeat
 the index's `description`, and a license SHOULD be declared in the index, not
 the manifest. A consumer that finds the two disagreeing SHOULD prefer the
 index.
@@ -1125,8 +1123,7 @@ A conformant consumer:
   value (§5.3).
 - SHOULD follow `superseded_by` when filtering to current knowledge (§6.6).
 
-These are OKF v0.3 §11.2's consumer rules, which AI-XF inherits *(v0.6,
-proposed)*. So are its rules on empty and single values: a null, an empty
+These are OKF v0.3 §11.2's consumer rules, which AI-XF inherits *(v0.6)*. So are its rules on empty and single values: a null, an empty
 string and an empty list are the same as an absent key; a single item stands
 for a list of one; and a scalar `tags` value is one tag, never split at commas.
 
@@ -1161,7 +1158,7 @@ Bundles declare the version they target via `manifest.ai-xf.yaml`'s `ai-xf` key.
 Minor versions remain readable by earlier consumers under the permissive rules
 of §11.1.
 
-### Changelog — v0.6 (proposed, 2026-10-04; extended 2026-11-28)
+### Changelog — v0.6 (2026-11-28)
 
 **Rebased on OKF v0.3** (§2, §3, §5.3, §5.5, §5.6, §5.7, §6.1, §6.4, §6.6,
 §7.1, §7.3, §9.2, §10, §11). OKF v0.3 was released on 2026-11-18, and its

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI-XF v0.6 (proposed) reference validator. Compatibility target: OKF v0.3.
+"""AI-XF v0.6 reference validator. Compatibility target: OKF v0.3.
 
 Validates an AI-XF bundle against the conformance ladder defined in ../SPEC.md:
 
@@ -1756,7 +1756,7 @@ def resolve_main(fed_path: Path, from_ns: str, from_concept: str, to: str) -> in
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Validate an AI-XF bundle (v0.6 proposed; OKF v0.3 compatible).")
+    ap = argparse.ArgumentParser(description="Validate an AI-XF bundle (v0.6; OKF v0.3 compatible).")
     ap.add_argument("bundle", type=Path, help="path to the bundle directory")
     ap.add_argument("--level", type=int, default=2, choices=[0, 1, 2, 3],
                     help="highest conformance level to check (default 2)")

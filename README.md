@@ -6,14 +6,14 @@
 > media identity, federation, and change semantics**.
 
 AI-XF is a **strict superset of the [Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format) v0.3**
-(v0.6, proposed; v0.5 targets OKF v0.2). OKF was first published by Google Cloud
+(v0.6; v0.5 targets OKF v0.2). OKF was first published by Google Cloud
 and has been maintained by the `open-knowledge-format` project since 2026-11-18.
 Every AI-XF bundle is also a valid OKF bundle: OKF-only agents read it today,
 AI-XF-aware agents read the same files and see more.
 
 | | |
 |---|---|
-| **Spec** | [`SPEC.md`](./SPEC.md) — v0.5 released; v0.6 proposed (one resolution order across bundles, rebased on OKF v0.3) |
+| **Spec** | [`SPEC.md`](./SPEC.md) — v0.6 released (one resolution order across bundles, rebased on OKF v0.3) |
 | **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12), canonical form and withheld links (E13–E14), resolution order with an independent implementation (E15), the rebase on OKF v0.3 checked with OKF's own validator (E16); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
 | **Curation policy** (non-normative) | [`CURATOR.md`](./CURATOR.md) — seven rules and four numbers to paste into an agent's instructions |
 | **Worked example** | [`examples/`](./examples/) — passes the validator at Level 3 |
@@ -38,7 +38,7 @@ tombstone that says so, rather than deleting it. Everything stays "just files".
 
 ## What AI-XF adds to OKF
 
-| Capability | OKF v0.3 | AI-XF v0.6 (proposed) |
+| Capability | OKF v0.3 | AI-XF v0.6 |
 |---|---|---|
 | Markdown + YAML, human-readable, git-diffable | ✅ | ✅ |
 | Only `type` required | ✅ | ✅ (Level 0) |
@@ -56,7 +56,7 @@ tombstone that says so, rather than deleting it. Everything stays "just files".
 | Curation activity | prose `log.md` | controlled leading-word vocabulary, so a bundle can report its own Update : Creation ratio |
 | Binary assets | opaque URIs | **content-hash identity** and embedding pointers (`media`) |
 | Multiple teams | one bundle at a time | **federation**: namespaces, `namespace/id` and `ai-xf://namespace/id` links, shared vocabularies, a consumer manifest with per-bundle provenance (`ref` or OCI `digest`), a resolution rule that never crosses a bundle boundary silently, and `imported` copies that do not inherit trust |
-| Name resolution across bundles | — | *(v0.6, proposed)* one written order: own bundle by id then alias, then other bundles by id then alias, in byte order or a declared `precedence`; a nested bundle is a separate bundle |
+| Name resolution across bundles | — | *(v0.6)* one written order: own bundle by id then alias, then other bundles by id then alias, in byte order or a declared `precedence`; a nested bundle is a separate bundle |
 | Serialisation | any YAML that parses | **canonical form** and a `sha256:` content hash, so files, databases and importers write the same bytes for the same concept |
 | Restricted links | a link names its target, or is silently dropped | **withheld marker** `{withheld: n}`: a count of removed links that names nothing |
 | Bundle manifest | — | `manifest.ai-xf.yaml` |
@@ -104,7 +104,7 @@ move, and the bundle becomes an export (E10); and across into another system's
 database (E12). Each one ended with a list of what the format still needed,
 in [`RESULTS.md`](./experiments/RESULTS.md).
 
-**v0.5 and the proposed v0.6 answer those lists.** A database that stores a
+**v0.5 and v0.6 answer those lists.** A database that stores a
 concept as fields could not give back the file it was given, so v0.5 defines one
 canonical serialisation and a content hash over it. Two independent
 implementations, in Python and TypeScript, wrote identical bytes for 273
@@ -115,7 +115,7 @@ without naming them; on two real bundles the names of withheld targets fell from
 318 mentions to none (E14). Finally, a reader pointed out that two consumers
 holding the same bundles could still resolve a name differently. Checking the
 rule found five such gaps, including a locale sort order and nested bundles.
-The proposed v0.6 writes down one order, and an implementation built by an
+v0.6 writes down one order, and an implementation built by an
 independent agent from the text alone agreed with the reference on 25 of 25
 cases (E15).
 
@@ -259,7 +259,7 @@ be a superset of OKF; AI-XF is that superset written down.
   independent implementations byte-identical on 273 concepts from five
   producers and an adversarial set; E14: withheld targets named 0 times, from
   318).
-- **v0.6** (proposed, 2026-10-04): one resolution order for every consumer.
+- **v0.6** (2026-11-28): one resolution order for every consumer.
   Aliases, byte order, nested bundles and path syntax written down exactly, plus
   an optional declared `precedence`; prompted by a reader's comment. E15: an
   independent implementation written from the text alone agreed on 25 of 25
@@ -280,15 +280,15 @@ and v0.4.1), and the validator still reads those spellings.
 
 ## Status
 
-AI-XF v0.5 is a draft designed for backward-compatible growth, and v0.6 is
-proposed in [`SPEC.md`](./SPEC.md) §13: it changes how a name resolves only where
-the v0.5 text was silent. Every v0.4 bundle
+AI-XF v0.6 is a draft designed for backward-compatible growth: it changes how a
+name resolves only where the v0.5 text was silent, and follows OKF v0.3's two
+breaking changes (§13). Every v0.4 bundle
 is a valid v0.5 bundle (canonical form is a SHOULD, never a reason to reject),
 every v0.3 bundle a valid v0.4 one, and every v0.2 bundle a valid v0.3 one; v0.1 bundles
 remain valid input, with their deprecated fields (`timestamp`,
 `provenance.verified` / `.freshness` / `.reviewed`) read but no longer written.
-A date-time with no offset is read as UTC, with a warning; a date only is valid
-again under OKF v0.3. Under v0.6 a concept verified before its last change
+A date only is valid again under OKF v0.3, and a date-time with no offset is
+invalid. Under v0.6 a concept verified before its last change
 reads as unverified, so a tier can drop but never rise. See the changelog in
 [`SPEC.md`](./SPEC.md) §13.
 
