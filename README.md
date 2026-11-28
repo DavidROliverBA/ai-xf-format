@@ -5,14 +5,16 @@
 > of a folder of markdown: **stable identity, typed relationships, provenance,
 > media identity, federation, and change semantics**.
 
-AI-XF is a **strict superset of Google Cloud's [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) v0.2**.
+AI-XF is a **strict superset of the [Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format) v0.3**
+(v0.6, proposed; v0.5 targets OKF v0.2). OKF was first published by Google Cloud
+and has been maintained by the `open-knowledge-format` project since 2026-11-18.
 Every AI-XF bundle is also a valid OKF bundle: OKF-only agents read it today,
 AI-XF-aware agents read the same files and see more.
 
 | | |
 |---|---|
-| **Spec** | [`SPEC.md`](./SPEC.md) — v0.5 released; v0.6 proposed (one resolution order across bundles) |
-| **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12), canonical form and withheld links (E13–E14), resolution order with an independent implementation (E15); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
+| **Spec** | [`SPEC.md`](./SPEC.md) — v0.5 released; v0.6 proposed (one resolution order across bundles, rebased on OKF v0.3) |
+| **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12), canonical form and withheld links (E13–E14), resolution order with an independent implementation (E15), the rebase on OKF v0.3 checked with OKF's own validator (E16); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
 | **Curation policy** (non-normative) | [`CURATOR.md`](./CURATOR.md) — seven rules and four numbers to paste into an agent's instructions |
 | **Worked example** | [`examples/`](./examples/) — passes the validator at Level 3 |
 | **Validator** | [`tools/ai-xf-validate.py`](./tools/ai-xf-validate.py) — conformance ladder, `--stats` (curation health and freshness), `--federation`, `--resolve` (explains how one link resolves); no dependencies |
@@ -36,20 +38,21 @@ tombstone that says so, rather than deleting it. Everything stays "just files".
 
 ## What AI-XF adds to OKF
 
-| Capability | OKF v0.2 | AI-XF v0.5 |
+| Capability | OKF v0.3 | AI-XF v0.6 (proposed) |
 |---|---|---|
 | Markdown + YAML, human-readable, git-diffable | ✅ | ✅ |
 | Only `type` required | ✅ | ✅ (Level 0) |
-| Trust and lifecycle: `sources`, `generated`, `verified`, `status`, `stale_after` | ✅ | ✅ adopted unchanged, including value vocabularies and the actor convention |
+| Trust and lifecycle: `sources`, `generated`, `verified`, `status`, `superseded_by`, `stale_after` | ✅ | ✅ adopted unchanged, including value vocabularies, the actor convention and trust from current verifications only |
 | Per-claim attribution (footnotes keyed to `sources[].id`) | ✅ | ✅ inherited; recommended wherever an agent may rewrite the text |
-| Identity | file path; breaks on move or rename | **stable `id`**; survives moves, with `aliases` for old names |
-| Relationships | untyped links; meaning only in prose | **typed edges** (`depends-on`, `supersedes`, `contradicts`, `supports`, `describes`, …) with defined inverses |
+| Bundle metadata (`okf_version`, `title`, `description`, `license` in the root `index.md`) | ✅ | ✅ adopted; the manifest adds identity, conformance and vocabularies |
+| Identity | file path; a move leaves a deprecated stub with `superseded_by` | **stable `id`**; survives moves, with `aliases` for old names |
+| Relationships | untyped links; typed relationships deferred (§12.2) | **typed edges** (`depends-on`, `supersedes`, `contradicts`, `supports`, `describes`, …) with defined inverses |
 | Trust class | — | epistemic `source` class; asserted `confidence` as a tie-breaker behind derived signals |
 | Disagreement | — | **contradiction lifecycle**: `open` / `resolved`, who ruled, and the outcome |
 | Evidence | — | `supports` edges; `type: Claim` recommended for falsifiable statements |
-| Merge and split | — | tombstones, `merged-into` / `split-from`, successor redirects |
-| Retirement | file deleted; a removed concept looks unwritten | a concept that leaves a bundle **becomes a tombstone**; producers that regenerate a bundle retire on every run |
-| Timestamps | datetime with an offset (since OKF PR #6) | the same rule, applied to AI-XF's own edge timestamps; bare dates still read, with a warning |
+| Merge and split | one successor pointer, `superseded_by` | tombstones, `merged-into` / `split-from` that say *how* a concept was replaced, successor redirects |
+| Retirement | keep the file, `status: deprecated` (guidance) | a concept that leaves a bundle **becomes a tombstone**; producers that regenerate a bundle retire on every run |
+| Timestamps | a date-time with an offset, or a date only | the same rule, applied to AI-XF's own edge timestamps; a date-time with no offset still read, with a warning |
 | Curation activity | prose `log.md` | controlled leading-word vocabulary, so a bundle can report its own Update : Creation ratio |
 | Binary assets | opaque URIs | **content-hash identity** and embedding pointers (`media`) |
 | Multiple teams | one bundle at a time | **federation**: namespaces, `namespace/id` and `ai-xf://namespace/id` links, shared vocabularies, a consumer manifest with per-bundle provenance (`ref` or OCI `digest`), a resolution rule that never crosses a bundle boundary silently, and `imported` copies that do not inherit trust |
@@ -129,10 +132,11 @@ for conformance.
 
 1. Every AI-XF concept file is a valid OKF concept file: parseable frontmatter,
    non-empty `type`.
-2. OKF v0.2's trust and lifecycle fields are adopted unchanged, with OKF's value
+2. OKF v0.3's trust and lifecycle fields are adopted unchanged, with OKF's value
    vocabularies (`status: draft | stable | deprecated`), its actor convention
-   (`<producer>/<version>`, `human:<id>`, `process:<id>`) and its per-claim
-   footnote attribution.
+   (`<producer>/<version>`, `human:<id>`, `team:<id>`, `process:<id>`), its rule
+   that only verifications made after the last change give a trust tier, and its
+   per-claim footnote attribution.
 3. AI-XF-only data lives in frontmatter keys (`id`, `links`, `provenance`,
    `media`, `aliases`) that OKF consumers preserve or ignore.
 4. Every same-bundle typed `links` edge is mirrored by a plain markdown body
@@ -259,14 +263,18 @@ be a superset of OKF; AI-XF is that superset written down.
   Aliases, byte order, nested bundles and path syntax written down exactly, plus
   an optional declared `precedence`; prompted by a reader's comment. E15: an
   independent implementation written from the text alone agreed on 25 of 25
-  cases.
+  cases. Extended on 2026-11-28 to rebase on OKF v0.3: trust from current
+  verifications only, `/`-rooted and percent-encoded paths, `superseded_by`,
+  bundle metadata, files without `type` are not concepts. Of 15 existing bundles,
+  one validator output changed, as intended.
 
 ## Naming
 
 AI-XF is an independent open-source project. It is not affiliated with, endorsed
 by, or connected to IBM (whose registered mark AIX names its Unix operating
-system), Google (publisher of the Open Knowledge Format that AI-XF extends), or
-any holder of a similar mark. The name was chosen after a register search on
+system), Google (original publisher of the Open Knowledge Format that AI-XF
+extends), the open-knowledge-format project that now maintains it, or any
+holder of a similar mark. The name was chosen after a register search on
 27 September 2026; earlier versions were called AIX (to v0.3) and AI-X (v0.4.0
 and v0.4.1), and the validator still reads those spellings.
 
@@ -279,8 +287,10 @@ is a valid v0.5 bundle (canonical form is a SHOULD, never a reason to reject),
 every v0.3 bundle a valid v0.4 one, and every v0.2 bundle a valid v0.3 one; v0.1 bundles
 remain valid input, with their deprecated fields (`timestamp`,
 `provenance.verified` / `.freshness` / `.reviewed`) read but no longer written.
-Bare-date timestamps are read the same way, with a warning. See the changelog
-in [`SPEC.md`](./SPEC.md) §13.
+A date-time with no offset is read as UTC, with a warning; a date only is valid
+again under OKF v0.3. Under v0.6 a concept verified before its last change
+reads as unverified, so a tier can drop but never rise. See the changelog in
+[`SPEC.md`](./SPEC.md) §13.
 
 AI-XF exists to try things ahead of the OKF specification, not to compete with
 it. Every feature that OKF adopts is retired from AI-XF in favour of OKF's

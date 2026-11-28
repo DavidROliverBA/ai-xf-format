@@ -323,7 +323,9 @@ class LinkForms(unittest.TestCase):
         self.assertEqual(data["stats"]["freshness"]["unindexed"], [])
 
     def test_bundle_relative_path_in_to(self):
-        self.edit("concepts/payment-service.md", "to: orders-table", "to: concepts/orders-table.md")
+        # v0.6: examples/ declares okf_version 0.3, so a bundle-root path is written with a
+        # leading `/` (OKF v0.3 §6); the unprefixed fallback is tested in OkfV03Alignment.
+        self.edit("concepts/payment-service.md", "to: orders-table", "to: /concepts/orders-table.md")
         rc, data = self.validate()
         self.assertEqual(rc, 0)
         self.assertEqual(find_findings(data["findings"], "does not resolve"), [])
@@ -401,12 +403,15 @@ class TimestampsAliasesAndRetirement(unittest.TestCase):
         return run_validator([bundle, "--level", "2", "--stats", "--json", "--today", "2026-06-01", *extra],
                              use_pyyaml=use_pyyaml, cwd=self.tmp)
 
-    def test_date_only_and_offsetless_timestamps_warn(self):
+    def test_date_only_valid_offsetless_datetime_warns(self):
+        # v0.6 (OKF v0.3 §5): a date only is valid again (00:00 UTC that day), so a
+        # date-only `stale_after` no longer warns. A date-time with no offset is not
+        # valid OKF v0.3 and still warns. Changed deliberately from v0.4.3's rule.
         rc, d = self.run_t()
         self.assertEqual(rc, 0)
         msgs = [f["message"] for f in d["findings"] if f["file"] == "concepts/dated.md"]
-        self.assertTrue(any(m.startswith("`stale_after: 2026-01-01`") for m in msgs), msgs)
-        self.assertTrue(any(m.startswith("`verified[0].at:") for m in msgs), msgs)
+        self.assertFalse(any(m.startswith("`stale_after:") for m in msgs), msgs)
+        self.assertTrue(any(m.startswith("`verified[0].at:") and "no offset" in m for m in msgs), msgs)
         self.assertEqual([f for f in d["findings"] if f["file"] == "concepts/timed.md"], [])
 
     def test_staleness_compares_instants(self):
@@ -562,6 +567,144 @@ class PrecedenceAndNesting(unittest.TestCase):
             self.skipTest("uv not available")
         for fed, ns, to in (("f1", "alpha", "nickname"), ("f2", "gamma", "common"), ("f4", "team", "policy")):
             self.assertEqual(self.resolve(fed, ns, to), self.resolve(fed, ns, to, use_pyyaml=True))
+
+
+class OkfV03Alignment(unittest.TestCase):
+    """v0.6: the compatibility target moves to OKF v0.3. One bundle exercises each
+    rule that changed: trust from current verifications only (§5.3), `/` and
+    percent-encoded paths (§6), the bundle-root fallback only for undeclared or
+    v0.2 bundles (§12.1), files that are not concepts (§3.2), reserved-file shapes
+    (§8, §9), repeated keys (§4), `superseded_by` (§5.4), `team:` actors (§7),
+    scalar tags (§11.2), and a `stale_after` that never reads as fresh (§5.5)."""
+
+    GEN = 'generated: { by: "human:x", at: "2026-01-02T00:00:00Z" }\n'
+    FILES = {
+        "v/manifest.ai-xf.yaml": "ai-xf: \"0.6\"\nname: v\nnamespace: v\n",
+        "v/README.md": "# Not a concept\n",
+        "v/AGENTS.md": "---\ntitle: also not a concept\n---\n\nx\n",
+        "v/my note.md": "---\ntype: Note\nid: spaced\n" + GEN + "---\n\nx\n",
+        "v/plain.md": "---\ntype: Note\nid: plain\n" + GEN + "---\n\nx\n",
+        "v/new.md": "---\ntype: Note\nid: new\n" + GEN + "---\n\nx\n",
+        # `/` root form and a percent-encoded path, in `to` and in the body
+        "v/sub/rooted.md": ("---\ntype: Note\nid: rooted\n" + GEN + "links:\n"
+                            "  - rel: depends-on\n    to: /plain.md\n"
+                            "  - rel: references\n    to: ../my%20note.md\n---\n\n"
+                            "See [p](/plain.md) and [s](../my%20note.md).\n"),
+        # verified before the last change: unverified under OKF v0.3
+        "v/sub/rewritten.md": ("---\ntype: Note\nid: rewritten\n"
+                               'generated: { by: "tool/1", at: "2026-06-01T00:00:00Z" }\n'
+                               'verified: { by: "human:x", at: "2026-01-01T00:00:00Z" }\n---\n\nx\n'),
+        "v/sub/rechecked.md": ("---\ntype: Note\nid: rechecked\n"
+                               'generated: { by: "tool/1", at: "2026-06-01T00:00:00Z" }\n'
+                               "verified:\n  - { by: \"human:x\", at: \"2026-01-01T00:00:00Z\" }\n"
+                               "  - { by: \"team:ops\", at: \"2026-06-02T00:00:00Z\" }\n---\n\nx\n"),
+        "v/sub/no-at.md": ("---\ntype: Note\nid: no-at\nverified:\n  - by: human:x\n---\n\nx\n"),
+        # superseded_by: right, missing, and without deprecation
+        "v/old.md": ("---\ntype: Note\nid: old\n" + GEN + "status: deprecated\nlinks:\n"
+                     "  - rel: superseded-by\n    to: new\nsuperseded_by: /new.md\n---\n\n[n](./new.md)\n"),
+        "v/older.md": ("---\ntype: Note\nid: older\n" + GEN + "status: deprecated\nlinks:\n"
+                       "  - rel: superseded-by\n    to: new\n---\n\n[n](./new.md)\n"),
+        "v/live.md": "---\ntype: Note\nid: live\n" + GEN + "superseded_by: /nowhere.md\n---\n\nx\n",
+        "v/split.md": ("---\ntype: Note\nid: split\n" + GEN + "status: deprecated\nlinks:\n"
+                       "  - rel: merged-into\n    to: plain\nsuperseded_by: /new.md\n---\n\n[p](./plain.md)\n"),
+        "v/tagged.md": "---\ntype: Note\nid: tagged\n" + GEN + "tags: sales, orders\n---\n\nx\n",
+        "v/twice.md": "---\ntype: Note\nid: twice\n" + GEN + "title: a\ntitle: b\n---\n\nx\n",
+        "v/badstale.md": "---\ntype: Note\nid: badstale\n" + GEN + "stale_after: 2099-01-01T00:00:00\n---\n\nx\n",
+        "v/log.md": "---\nx: 1\n---\n\n# Log\n\n## 2026-01-02\n* **Creation**: x\n\n## last week\n",
+        "v/sub/index.md": "---\ntitle: sub\n---\n\n* [r](rooted.md)\n",
+        "v/.hidden/ghost.md": "---\ntype: Note\nid: ghost\n---\n\nx\n",
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        cls.tmp = Path(tempfile.mkdtemp(prefix="ai-xf-okf03-"))
+        write_tree(cls.tmp, cls.FILES)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def run_v(self, use_pyyaml=False, level="2"):
+        return run_validator(["v", "--level", level, "--stats", "--json", "--today", "2026-07-01"],
+                             use_pyyaml=use_pyyaml, cwd=self.tmp)
+
+    def msgs(self, d, file):
+        return [f["message"] for f in d["findings"] if f["file"] == file]
+
+    def test_trust_from_current_events_only(self):
+        _, d = self.run_v()
+        tiers = d["stats"]["trust_tiers"]
+        # rewritten: human check predates the change -> unverified; rechecked: only the
+        # team: event is current -> machine-confirmed; no-at: an event with no `at` is ignored
+        self.assertEqual(tiers.get("human-reviewed", 0), 0, tiers)
+        self.assertEqual(tiers.get("machine-confirmed"), 1, tiers)
+        self.assertTrue(any("needs both `by` and `at`" in m for m in self.msgs(d, "sub/no-at.md")))
+
+    def test_rooted_and_encoded_paths_resolve_and_mirror(self):
+        _, d = self.run_v()
+        self.assertEqual(self.msgs(d, "sub/rooted.md"), [])
+
+    def test_root_fallback_only_without_okf_03(self):
+        # Undeclared bundle: `plain.md` from sub/ resolves from the root (v0.2 fallback).
+        # Declaring okf_version 0.3 turns the fallback off, as OKF v0.3 §6.2 says.
+        import tempfile
+        root = Path(tempfile.mkdtemp(prefix="ai-xf-fallback-"))
+        self.addCleanup(shutil.rmtree, root, True)
+        files = {"manifest.ai-xf.yaml": "ai-xf: \"0.6\"\nname: f\n",
+                 "plain.md": "---\ntype: Note\nid: plain\n" + self.GEN + "---\n\nx\n",
+                 "sub/a.md": ("---\ntype: Note\nid: a\n" + self.GEN + "links:\n  - rel: references\n"
+                              "    to: plain.md\n---\n\n[p](plain.md)\n")}
+        write_tree(root, files)
+        _, before = run_validator([str(root), "--level", "2", "--json"])
+        self.assertEqual(before["findings"], [])
+        write_tree(root, {"index.md": '---\nokf_version: "0.3"\n---\n\n* [p](plain.md)\n'})
+        _, after = run_validator([str(root), "--level", "2", "--json"])
+        self.assertTrue(any("does not resolve" in f["message"] for f in after["findings"]), after["findings"])
+
+    def test_files_that_are_not_concepts(self):
+        rc, d = self.run_v(level="0")
+        self.assertEqual(d["concepts"], 14)       # README.md, AGENTS.md and the dot-path file are not counted
+        for f in ("README.md", "AGENTS.md"):
+            m = self.msgs(d, f)
+            self.assertEqual(len(m), 1, m)
+            self.assertTrue(m[0].startswith("not a concept"))
+        self.assertFalse(any(".hidden" in f["file"] for f in d["findings"]))
+
+    def test_reserved_file_shapes_and_repeated_keys(self):
+        rc, d = self.run_v(level="0")
+        self.assertEqual(rc, 1)
+        errs = [(f["file"], f["message"]) for f in d["findings"] if f["severity"] == "error"]
+        self.assertIn(("log.md", "log.md has no frontmatter (OKF v0.3 §9)"), errs)
+        self.assertTrue(any(f == "log.md" and "`last week` must be YYYY-MM-DD" in m for f, m in errs), errs)
+        self.assertIn(("sub/index.md", "an index.md below the bundle root has no frontmatter (OKF v0.3 §8)"), errs)
+        self.assertIn(("twice.md", "frontmatter repeats the key `title`; keys must be unique (OKF v0.3 §4)"), errs)
+        self.assertEqual(len(errs), 4, errs)
+
+    def test_superseded_by(self):
+        _, d = self.run_v()
+        self.assertEqual(self.msgs(d, "old.md"), [])
+        self.assertTrue(any("no `superseded_by`" in m for m in self.msgs(d, "older.md")))
+        live = self.msgs(d, "live.md")
+        self.assertTrue(any("only with `status: deprecated`" in m for m in live), live)
+        self.assertTrue(any("does not resolve to a concept" in m for m in live), live)
+        self.assertIn("live", d["stats"]["freshness"]["superseded_not_deprecated"])
+        self.assertTrue(any("`superseded_by` names `new` but the successor edge names `plain`" in m
+                            for m in self.msgs(d, "split.md")), self.msgs(d, "split.md"))
+
+    def test_tags_and_stale_after(self):
+        _, d = self.run_v()
+        self.assertTrue(any("comma inside it does not make two tags" in m for m in self.msgs(d, "tagged.md")))
+        st = d["stats"]["staleness"]
+        self.assertEqual(st["malformed_stale_after"], 1)
+        self.assertEqual(st["past_stale_after"], 1)          # 2099 with no offset is never fresh
+
+    def test_parsers_agree(self):
+        if not HAS_UV:
+            self.skipTest("uv not available")
+        for lv in ("0", "2"):
+            self.assertEqual(normalize_bundle_field(self.run_v(level=lv)[1]),
+                             normalize_bundle_field(self.run_v(use_pyyaml=True, level=lv)[1]))
 
 
 if __name__ == "__main__":
