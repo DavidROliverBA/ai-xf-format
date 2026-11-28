@@ -39,6 +39,7 @@ media:
     hash: sha256:9f2c8a41d6e07b3355c1a2f4e8b9d0c7a6f5e4d3c2b1a09876543210fedcba98
     describes: payment-service
     title: Payment capture flow (v1, synchronous)
+superseded_by: ./payment-service-v2.md
 ---
 
 # Overview

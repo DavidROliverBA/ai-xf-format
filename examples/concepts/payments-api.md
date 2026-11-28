@@ -19,6 +19,7 @@ links:
     note: Same system under a different name; found by alias search during ingest.
     by: human:jane-doe
     at: 2026-09-21T00:00:00Z
+superseded_by: ./payment-service.md
 ---
 
 Merged into [payment service](./payment-service.md).

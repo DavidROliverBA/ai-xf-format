@@ -243,6 +243,18 @@ The two misses (q09, q11) need a second hop that one search-then-get cannot make
 
 **2026-10-04.** Plan `c7d3f0a`, prompted by a reader's comment that precedence decides federation. Five gaps where two consumers following v0.5 could disagree: own alias against another bundle's id, aliases in other bundles, "alphabetical" (Postgres's default collation disagrees with byte order), nested bundles (a duplicate-id error), and extensionless paths. One written rule, with an optional declared `precedence`. Expected outcomes, the reference validator and an independent TypeScript resolver written from the text alone agree on **25 / 25** cases; 0 silent cross-bundle resolutions; validator output unchanged on all 8 existing bundles under both parsers; the nested bundle passes. **All pass**: proposed for v0.6 in SPEC §6.1, §9.1, §9.2, §9.5, §11.1. The independent implementer also found that the fixtures were invalid YAML that the validator's fallback parser had accepted, a parser-agreement defect not yet fixed. Detail in `e15-precedence/e15-results.md`.
 
+## E16: rebase on OKF v0.3 (not pre-registered; first pass)
+
+**2026-11-28.** OKF v0.3 was released on 2026-11-18 at `open-knowledge-format/open-knowledge-format`. Under its own rules it has two breaking changes: trust comes from current verifications only, and a path without a leading `/` resolves from its own file. It also makes ten other changes that AI-XF had to match (SPEC §13, v0.6). Unlike E13 to E15, these rules came from OKF's text rather than from AI-XF hypotheses, so there was nothing to pre-register. This is a first pass, not a full experiment.
+
+- **Before vs after the validator change.** Across all 15 bundles in `examples/` and `experiments/`, exactly one output changed at Level 3: a date-only `stale_after` in the E13 adversarial set no longer warns, as intended. On the real 102-concept `psychology-kb` export, output was identical, and all 43 human-reviewed concepts were verified after their last change.
+- **New tests.** 8 tests for the new rules, 46 in all, pass under both parsers. The suite found a fallback-parser defect: a list of flow maps (`- { by, at }`), OKF's own spelling of `verified`, was split at its first colon. It is fixed.
+- **OKF's own validator.** `skills/okf-generate/scripts/validate.py`, run from a clone of the new repository:
+  - **`examples/`:** conformant, with 0 errors and 0 warnings. There were 8 info notes: 7 × I203 for extension keys without an `x-` prefix (`id`, `links`, `provenance`, `aliases`, `media`) and 1 × I201 for a concept past `stale_after`, which AI-XF's `--stats` also reports.
+  - **`psychology-kb`:** conformant, with 0 errors and 14 warnings. Of those, 13 × W115 are broken links (AI-XF reports the same targets as not resolving), and 1 × W125 is a missing `okf_version` in the root `index.md`, which is the exporter's job to write.
+
+**Open:** an independent implementation written from the new SPEC text, as in E15; the DO Notes and Longview exports through both validators; and an upstream proposal for the deferred typed relationships, which would settle the I203 key names.
+
 ---
 
 ## Summary and the v0.4 gate

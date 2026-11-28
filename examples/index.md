@@ -1,3 +1,10 @@
+---
+okf_version: "0.3"
+title: Example payments bundle
+description: A worked AI-XF bundle about a payment service being replaced. Use it to see identity, typed links, trust, contradiction and merge in one place.
+license: MIT
+---
+
 # Example Payments Bundle
 
 A minimal AI-XF bundle showing a service being superseded, its data dependency,

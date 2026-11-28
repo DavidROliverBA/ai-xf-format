@@ -2,13 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-AI-XF is a **specification** rather than an application: a markdown + YAML-frontmatter format for curated knowledge bundles, defined as a strict superset of Google's Open Knowledge Format (OKF) v0.2. The deliverables are documents, a reference validator and evidence:
+AI-XF is a **specification** rather than an application: a markdown + YAML-frontmatter format for curated knowledge bundles, defined as a strict superset of the Open Knowledge Format (OKF) v0.3 (`open-knowledge-format/open-knowledge-format`; the original Google repo has been read-only since 2026-11-18). The deliverables are documents, a reference validator and evidence:
 
-- `SPEC.md`: the normative spec (v0.5 released, v0.6 proposed). The changelog is in §13.
+- `SPEC.md`: the normative spec (v0.5 released, v0.6 proposed, including the OKF v0.3 rebase). The changelog is in §13.
 - `CURATOR.md`: non-normative curation policy.
 - `examples/`: the worked bundle. It must pass at Level 3, and it doubles as the `payments` namespace in the experiments.
 - `tools/ai-xf-validate.py`: the reference validator. `tools/ai-xf-canon.py` is the reference canonicaliser (SPEC §5.7, Appendix D; needs PyYAML).
-- `experiments/`: runnable, mostly pre-registered evidence (E1–E15) behind each rule, summarised in `experiments/RESULTS.md`.
+- `experiments/`: runnable, mostly pre-registered evidence (E1–E16) behind each rule, summarised in `experiments/RESULTS.md`.
 
 ## Commands
 
@@ -39,7 +39,7 @@ Each experiment directory has its own `run.sh`. Some need external tools: `uv`, 
 
 The structure follows the conformance ladder (Level 0 OKF-compatible → 1 Core → 2 Full → 3 Federated). `validate()` accumulates `Finding`s (error or warning) at or below the target level. `collect_stats()` provides `--stats`, which reports curation health and **never affects pass/fail**. `load_federation()` builds a namespace → id index across the bundles listed in a `federation.ai-xf.yaml`. `source: git` entries resolve as local paths relative to the repo root, and the validator never fetches anything. The vocabularies (`CORE_RELS`, `REL_INVERSES`, `LINK_STATES`, `OUTCOMES`, `LOG_WORDS`, `OKF_TRUST_FIELDS`, …) are module-level constants and must stay in step with `SPEC.md` §6, §7 and §10.
 
-Federation resolution rule (SPEC §9.2, exact since E15): `classify_to` reads a `to` by its text (path = ends `.md` or starts `./`/`../`); `resolve_ref` is the one order, used by link checking and `--resolve`: own id, own alias, then other bundles' ids, then their aliases, in federation order (declared `precedence`, then byte order). A cross-bundle resolution always warns. A reference qualified with the bundle's own namespace is an error. A directory with its own manifest is a separate bundle (`bundle_rglob` skips it). Known defect: the fallback parser accepts a plain scalar containing `": "`, which PyYAML rejects; quote such values in fixtures.
+Federation resolution rule (SPEC §9.2, exact since E15): `classify_to` reads a `to` by its text (path = ends `.md` or starts `/`, `./` or `../`); paths go through `path_candidates` (OKF v0.3 §6: `/` from the root, else from the file's directory, percent-decoded), and the bundle-root fallback applies only when the root `index.md` declares `okf_version` ≤ 0.2 or none (`root_fallback`). E15's fixtures declare none and rely on that fallback; `resolve_ref` is the one order, used by link checking and `--resolve`: own id, own alias, then other bundles' ids, then their aliases, in federation order (declared `precedence`, then byte order). A cross-bundle resolution always warns. A reference qualified with the bundle's own namespace is an error. A directory with its own manifest is a separate bundle (`bundle_rglob` skips it). Known defect: the fallback parser accepts a plain scalar containing `": "`, which PyYAML rejects; quote such values in fixtures.
 
 ## Rules for changing the spec
 

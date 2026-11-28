@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""AI-XF v0.3 reference validator.
+"""AI-XF v0.6 (proposed) reference validator. Compatibility target: OKF v0.3.
 
 Validates an AI-XF bundle against the conformance ladder defined in ../SPEC.md:
 
-  Level 0  OKF-compatible  — every non-reserved .md has parseable frontmatter
-                             with a non-empty `type`.
+  Level 0  OKF-compatible  — every frontmatter block parses as a mapping with no
+                             repeated key; reserved files keep their shapes
+                             (no frontmatter on log.md or a sub-directory
+                             index.md). A .md file with no frontmatter or no
+                             `type` is not a concept: warned about, not failed
+                             (OKF v0.3 §3.2).
   Level 1  AI-XF Core        — Level 0 + unique `id` per concept + manifest.ai-xf.yaml
                              declaring `ai-xf` and `name`.
   Level 2  AI-XF Full        — Level 1 + every `links` entry is a valid link object
@@ -93,6 +97,12 @@ REL_INVERSES.update({inv: fwd for fwd, inv in list(REL_INVERSES.items())})
 
 SUCCESSOR_RELS = {"superseded-by", "merged-into"}
 OKF_STATUS = {"draft", "stable", "deprecated"}
+# Keys OKF v0.3 §8.1 defines for the bundle-root index.md frontmatter.
+ROOT_INDEX_KEYS = ("okf_version", "title", "description", "license")
+# The OKF version this validator targets. Bundles declaring an earlier version,
+# or none, get OKF v0.3 §12.1's fallback: a path without a leading `/` that does
+# not resolve from its file's directory MAY resolve from the bundle root.
+OKF_TARGET = (0, 3)
 LINK_STATES = {"open", "resolved"}
 OUTCOMES = {"superseded", "reconciled", "both-stand"}
 # AI-XF v0.2 actor spellings that deviate from OKF's convention (SPEC §7.3).
@@ -214,6 +224,10 @@ def _parse_block(block: list[str]):
                 body = body[1:].strip()
                 if not body:
                     cur = {}
+                elif body.startswith("{") and body.endswith("}"):
+                    # a flow-map item, `- { by: "human:x", at: "…" }`: OKF v0.3 §5.2's own
+                    # spelling of `verified`, which this parser used to split at the first `:`
+                    cur = _coerce(body)
                 elif ":" in body:
                     k, _, v = body.partition(":")
                     cur = {k.strip(): _coerce(v)}
@@ -261,6 +275,25 @@ class Finding:
         return {"severity": self.level, "file": self.path, "message": self.msg}
 
 
+TOP_KEY_RE = re.compile(r"^([^\s#\-][^:]*?)\s*:(?:\s|$)")
+
+
+def repeated_top_keys(fm_raw: str) -> list[str]:
+    """Top-level keys written more than once (OKF v0.3 §4: producers MUST NOT).
+    Read from the text, so both YAML parsers give the same answer: PyYAML keeps
+    the last value silently, and so does the fallback parser."""
+    seen, out = set(), []
+    for ln in fm_raw.split("\n"):
+        m = TOP_KEY_RE.match(ln)
+        if not m:
+            continue
+        k = m.group(1).strip().strip("'\"")
+        if k in seen and k not in out:
+            out.append(k)
+        seen.add(k)
+    return out
+
+
 def parse_concept(path: Path):
     text = path.read_text(encoding="utf-8")
     m = FM_RE.match(text)
@@ -277,7 +310,61 @@ def parse_concept(path: Path):
     return fm, "", body
 
 
-def body_link_targets(body: str, concept_dir: Path, bundle: Path, path_to_id: dict | None = None):
+def is_concept(fm) -> bool:
+    """OKF v0.3 §3.2: a non-reserved .md is a concept only if its frontmatter has a
+    non-empty `type`. Anything else (a README.md, an AGENTS.md) is skipped."""
+    return isinstance(fm, dict) and bool(fm.get("type")) and bool(str(fm.get("type")).strip())
+
+
+def okf_version_of(bundle: Path):
+    """The `okf_version` the bundle-root index.md declares (OKF v0.3 §8.1), as a
+    tuple of ints, or None when it declares none or the file has no frontmatter."""
+    idx = bundle / "index.md"
+    if not idx.is_file():
+        return None
+    fm, _err, _body = parse_concept(idx)
+    if not isinstance(fm, dict) or fm.get("okf_version") in (None, ""):
+        return None
+    m = re.fullmatch(r"\s*(\d+)\.(\d+)(?:\.\d+)?\s*", str(fm["okf_version"]))
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def root_fallback(bundle: Path) -> bool:
+    """OKF v0.3 §6.2, §12.1: the bundle-root fallback for a path without a leading
+    `/` applies only to a bundle that declares okf_version 0.2 or earlier, or none."""
+    v = okf_version_of(bundle)
+    return v is None or v < OKF_TARGET
+
+
+def path_candidates(target: str, concept_dir: Path, bundle: Path, fallback: bool, decode: bool = False):
+    """Where an in-bundle path can land, in order (OKF v0.3 §6, AI-XF §6.1): a value
+    starting `/` from the bundle root; any other from the containing file's directory,
+    then — for a bundle that gets the v0.2 fallback — from the bundle root. With
+    `decode`, a percent-encoded value (`my%20note.md`, OKF v0.3 §6) is also tried
+    decoded; body links arrive already decoded (link_destination). Candidates
+    outside the bundle are dropped: a path never leaves its bundle."""
+    from urllib.parse import unquote
+    forms = [target]
+    if decode and "%" in target and unquote(target) != target:
+        forms.append(unquote(target))
+    root = bundle.resolve()
+    out = []
+    for t in forms:
+        if t.startswith("/"):
+            cands = [bundle / t.lstrip("/")]
+        else:
+            cands = [concept_dir / t] + ([bundle / t] if fallback else [])
+        for c in cands:
+            try:
+                if c.resolve().is_relative_to(root):
+                    out.append(c)
+            except (OSError, ValueError):
+                continue
+    return out
+
+
+def body_link_targets(body: str, concept_dir: Path, bundle: Path, path_to_id: dict | None = None,
+                      fallback: bool = True):
     """Return the set of normalised targets (id-or-relpath) linked in the body."""
     targets = set()
     for raw in MD_LINK_RE.findall(body):
@@ -291,7 +378,7 @@ def body_link_targets(body: str, concept_dir: Path, bundle: Path, path_to_id: di
         # and the id of the concept file the link actually lands on, so a file
         # moved or renamed with its id unchanged still mirrors (SPEC §5.2)
         if path_to_id:
-            for cand in (concept_dir / tgt, bundle / tgt):
+            for cand in path_candidates(tgt, concept_dir, bundle, fallback):
                 hit = path_to_id.get(cand.resolve())
                 if hit:
                     targets.add(hit)
@@ -376,6 +463,9 @@ def timestamps_of(fm: dict):
 OFFSET_DT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|z|[+-]\d{2}(:?\d{2})?)$")
 
 
+DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
 def has_offset(v) -> bool:
     """An ISO 8601 datetime with an explicit UTC offset (OKF v0.2, PR #6).
     PyYAML hands back datetime objects, the fallback parser strings: both
@@ -385,6 +475,31 @@ def has_offset(v) -> bool:
     if isinstance(v, date):
         return False
     return bool(OFFSET_DT_RE.match(str(v).strip()))
+
+
+def is_date_only(v) -> bool:
+    """RFC 3339 `full-date` (OKF v0.3 §5): valid, and means 00:00 UTC that day."""
+    if isinstance(v, datetime):
+        return False
+    if isinstance(v, date):
+        return True
+    return bool(DATE_ONLY_RE.match(str(v).strip()))
+
+
+def timestamp_form(v) -> str:
+    """OKF v0.3 §5 allows exactly two forms. Returns "datetime" (with an offset),
+    "date" (date only), "no-offset" (a datetime with no offset: invalid in OKF
+    v0.3, read as UTC by AI-XF for older bundles, SPEC §5.6) or "malformed"."""
+    if has_offset(v):
+        return "datetime"
+    if is_date_only(v):
+        return "date"
+    if isinstance(v, datetime) or (NO_OFFSET_DT_RE.match(str(v).strip()) and to_instant(v) is not None):
+        return "no-offset"
+    return "malformed"
+
+
+NO_OFFSET_DT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$")
 
 
 def to_instant(v):
@@ -416,13 +531,52 @@ def to_date(v):
     return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
 
 
-def trust_tier(fm: dict) -> str:
-    events = [v for v in as_list(fm.get("verified")) if isinstance(v, dict) and v.get("by")]
+def current_events(verified, changed_at) -> list[dict]:
+    """Verification events that count (OKF v0.3 §5.2, §5.3): each needs both `by`
+    and `at`, and is current when its `at` is at or after `changed_at` (a concept's
+    `generated.at`), or when there is no `changed_at` to compare with. Earlier
+    events stay in the file as history; they never give a tier."""
+    out = []
+    for v in as_list(verified):
+        if not (isinstance(v, dict) and v.get("by") and v.get("at") not in (None, "")):
+            continue
+        at = to_instant(v.get("at"))
+        if at is None:
+            continue
+        if changed_at is None or at >= changed_at:
+            out.append(v)
+    return out
+
+
+def tier_of(events: list[dict]) -> str:
     if not events:
         return "unverified"
     if any(str(v["by"]).startswith("human:") for v in events):
         return "human-reviewed"
     return "machine-confirmed"
+
+
+def trust_tier(fm: dict) -> str:
+    """A concept's tier from its current verification events only (OKF v0.3 §5.3).
+    A concept rewritten after its last check is unverified until checked again."""
+    gen = fm.get("generated")
+    changed_at = to_instant(gen.get("at")) if isinstance(gen, dict) else None
+    return tier_of(current_events(fm.get("verified"), changed_at))
+
+
+def has_successor(fm: dict) -> bool:
+    """A deprecated concept names its successor with OKF v0.3's `superseded_by`
+    (§5.4) or AI-XF's `superseded-by` / `merged-into` edge (§6.6)."""
+    if fm.get("superseded_by") not in (None, ""):
+        return True
+    return any(isinstance(ln, dict) and str(ln.get("rel")) in SUCCESSOR_RELS
+               for ln in as_list(fm.get("links")))
+
+
+def edge_trust_tier(link: dict) -> str:
+    """An edge's tier (SPEC §6.1), derived exactly as a concept's: its own `at` is
+    the moment the edge was last asserted, and plays the part of `generated.at`."""
+    return tier_of(current_events(link.get("verified"), to_instant(link.get("at"))))
 
 
 FOOTNOTE_REF_RE = re.compile(r"\[\^([^\]]+)\](?!:)")
@@ -439,7 +593,7 @@ def collect_stats(bundle: Path, now) -> dict:
         if p.name in RESERVED_MD:
             continue
         fm, _err, body = parse_concept(p)
-        if not isinstance(fm, dict):
+        if not is_concept(fm):
             continue
         cid = str(fm.get("id") or p.relative_to(bundle))
         concepts[cid] = (fm, body)
@@ -449,7 +603,7 @@ def collect_stats(bundle: Path, now) -> dict:
     status = Counter(str(fm.get("status") or "stable") for fm, _ in concepts.values())
     tiers = Counter(trust_tier(fm) for fm, _ in concepts.values())
     conf = Counter()
-    past_stale = no_stale = with_sources = cited = 0
+    past_stale = no_stale = with_sources = cited = malformed_stale = 0
     withheld_total = verified_edges = withheld_links = 0
     orphan_footnotes = 0
     rels = Counter()
@@ -460,10 +614,15 @@ def collect_stats(bundle: Path, now) -> dict:
         prov = fm.get("provenance")
         if isinstance(prov, dict) and prov.get("confidence"):
             conf[str(prov["confidence"])] += 1
-        sa = to_instant(fm.get("stale_after"))
-        if sa is None:
-            no_stale += 1
-        elif now >= sa and str(fm.get("status")) != "deprecated":
+        raw_sa = fm.get("stale_after")
+        if raw_sa in (None, ""):
+            no_stale += 1             # empty or null is the same as absent (OKF v0.3 §5.5)
+        elif timestamp_form(raw_sa) in ("no-offset", "malformed"):
+            # OKF v0.3 §5.5: a `stale_after` a consumer cannot parse is never fresh
+            malformed_stale += 1
+            if str(fm.get("status")) != "deprecated":
+                past_stale += 1
+        elif now >= to_instant(raw_sa) and str(fm.get("status")) != "deprecated":
             past_stale += 1
         src_ids = {str(s["id"]) for s in as_list(fm.get("sources"))
                    if isinstance(s, dict) and s.get("id")}
@@ -496,8 +655,7 @@ def collect_stats(bundle: Path, now) -> dict:
                 prev = contradictions.get(key)
                 # declared on both sides with different states => open (SPEC §6.5)
                 contradictions[key] = state if prev in (None, state) else "open"
-        if str(fm.get("status")) == "deprecated" and \
-                not any(str(ln.get("rel")) in SUCCESSOR_RELS for ln in links):
+        if str(fm.get("status")) == "deprecated" and not has_successor(fm):
             retired.append(cid)
 
     # Freshness (E8). A concept file no index.md lists was not written by the
@@ -511,13 +669,13 @@ def collect_stats(bundle: Path, now) -> dict:
             for raw in MD_LINK_RE.findall(ip.read_text(encoding="utf-8")):
                 tgt = link_destination(raw)
                 if tgt and not tgt.startswith(("http://", "https://", "mailto:")):
-                    listed.add((ip.parent / tgt).resolve())
+                    base = bundle if tgt.startswith("/") else ip.parent
+                    listed.add((base / tgt.lstrip("/")).resolve())
         unindexed = sorted(str(paths[c].relative_to(bundle.resolve())) for c in concepts
                            if paths[c] not in listed)
     # Live edges into retired concepts: a successor means a redirect (§6.6);
     # none means the edge points at something the bundle says is gone.
-    is_retired = {cid: not any(str(ln.get("rel")) in SUCCESSOR_RELS
-                               for ln in as_list(fm.get("links")) if isinstance(ln, dict))
+    is_retired = {cid: not has_successor(fm)
                   for cid, (fm, _) in concepts.items() if str(fm.get("status")) == "deprecated"}
     into_retired = into_redirect = 0
     by_path = {path: cid for cid, path in paths.items()}
@@ -525,7 +683,9 @@ def collect_stats(bundle: Path, now) -> dict:
         """`to` is an id or a bundle-relative path (SPEC §6.1)."""
         if to in concepts:
             return to
-        for cand in (bundle / to, bundle / f"{to}.md"):
+        from urllib.parse import unquote
+        t = unquote(to).lstrip("/")
+        for cand in (bundle / t, bundle / f"{t}.md"):
             hit = by_path.get(cand.resolve())
             if hit:
                 return hit
@@ -554,6 +714,8 @@ def collect_stats(bundle: Path, now) -> dict:
                 replaced.add(to)
             if str(ln.get("rel")) in SUCCESSOR_RELS:
                 replaced.add(cid)
+        if fm.get("superseded_by") not in (None, ""):
+            replaced.add(cid)
     superseded_live = sorted(c for c in replaced if str(concepts[c][0].get("status")) != "deprecated")
     # Event-based staleness from OKF fields alone: a source that changed after
     # the concept was last verified (`sources[].last_modified` > `verified[].at`).
@@ -601,7 +763,10 @@ def collect_stats(bundle: Path, now) -> dict:
                      + " (SPEC §6.6)")
     if content_changed:
         flags.append(f"{len(content_changed)} concept(s) changed after they were last verified "
-                     "(`generated.at` > `verified[].at`) — re-verify them, or some consumers will treat them as unverified")
+                     "(`generated.at` > `verified[].at`) — they count as unverified until checked again (OKF v0.3 §5.3)")
+    if malformed_stale:
+        flags.append(f"{malformed_stale} concept(s) with a `stale_after` that is not a valid OKF v0.3 timestamp "
+                     "— counted as stale, since a consumer must never treat it as fresh (OKF v0.3 §5.5)")
     if source_changed:
         flags.append(f"{len(source_changed)} concept(s) whose sources changed after they were last verified "
                      "(`sources[].last_modified` > `verified[].at`) — re-check them")
@@ -614,7 +779,8 @@ def collect_stats(bundle: Path, now) -> dict:
         "concepts": n,
         "status": dict(status),
         "trust_tiers": dict(tiers),
-        "staleness": {"past_stale_after": past_stale, "no_stale_after": no_stale},
+        "staleness": {"past_stale_after": past_stale, "no_stale_after": no_stale,
+                      "malformed_stale_after": malformed_stale},
         "contradictions": {"open": cstate.get("open", 0),
                            "resolved": cstate.get("resolved", 0),
                            "resolved_machine_only": cstate.get("resolved-machine-only", 0)},
@@ -723,14 +889,15 @@ def qualified_parts(to: str):
 
 def classify_to(to: str):
     """Classify a link's `to` by its text alone (§6.1, §9.2; E15): ("qualified", ns, id, explicit),
-    ("path",) or ("id",). A path ends in `.md` or starts with `./` or `../`, so an extensionless
-    `concepts/home` reads as namespace `concepts`, id `home`."""
+    ("path",) or ("id",). A path ends in `.md` or starts with `/`, `./` or `../`, so an
+    extensionless `concepts/home` reads as namespace `concepts`, id `home`. A leading `/` is
+    OKF v0.3's bundle-root form (§6); no id or qualified reference can start with one."""
     q = qualified_parts(to)
     if q is not None and q[2]:
         return ("qualified", *q)
     if to.startswith(("ai-xf://", *LEGACY_SCHEMES)):
         return ("qualified", None, None, True)     # explicit but malformed: a broken qualified reference
-    if to.endswith(".md") or to.startswith(("./", "../")):
+    if to.endswith(".md") or to.startswith(("/", "./", "../")):
         return ("path",)
     if q is not None:
         return ("qualified", *q)
@@ -757,11 +924,22 @@ def in_nested_bundle(root: Path, path: Path) -> bool:
 
 
 def bundle_rglob(root: Path, pattern: str):
-    """`root.rglob(pattern)` without the files of bundles nested below `root` (§9.1, E15)."""
+    """`root.rglob(pattern)` without the files of bundles nested below `root` (§9.1, E15),
+    without files and directories whose names start with `.`, and without symbolic links
+    that lead out of the bundle (OKF v0.3 §3.2 rules 4 and 5)."""
     nested: dict[Path, bool] = {}
+    real_root = root.resolve()
     for p in root.rglob(pattern):
+        rel_parts = p.relative_to(root).parts
+        if any(part.startswith(".") for part in rel_parts):
+            continue
+        try:
+            if not p.resolve().is_relative_to(real_root):
+                continue
+        except (OSError, ValueError):
+            continue
         d, hit = root, False
-        for part in p.relative_to(root).parts[:-1]:
+        for part in rel_parts[:-1]:
             d = d / part
             if d not in nested:
                 nested[d] = is_bundle_root(d)
@@ -813,10 +991,11 @@ def resolve_ref(to: str, own_ns, concept: Path, bundle: Path, own_ids: dict, own
             return done("qualified-alias", f"{ns}/{via}", "alias", warning=True)
         return done("qualified-broken", warning=True)
     if c[0] == "path":
-        root = bundle.resolve()
-        for cand in (concept.parent / to, bundle / to):
-            inside = cand.resolve().is_relative_to(root)      # a path never leaves its bundle
-            if inside and cand.is_file() and not in_nested_bundle(bundle, cand):
+        # OKF v0.3 §6: `/` from the bundle root, otherwise from the concept's directory, then
+        # (bundles declaring okf_version 0.2 or earlier, or none) the bundle root; a
+        # percent-encoded value is tried decoded too. A path never leaves its bundle.
+        for cand in path_candidates(to, concept.parent, bundle, root_fallback(bundle), decode=True):
+            if cand.is_file() and not in_nested_bundle(bundle, cand):
                 hit = own_paths.get(cand.resolve())
                 return done("own-path", q(hit) if hit else None, "path" if hit else None)
         return done("broken", warning=True)
@@ -854,7 +1033,7 @@ def scan_bundle_aliases(bundle_root: Path) -> dict[str, str]:
         if p.name in RESERVED_MD:
             continue
         fm, _err, _body = parse_concept(p)
-        if isinstance(fm, dict) and fm.get("id"):
+        if is_concept(fm) and fm.get("id"):
             ids.add(str(fm["id"]))
             entries.append((str(fm["id"]), as_list(fm.get("aliases"))))
     for cid, als in entries:
@@ -874,7 +1053,7 @@ def scan_bundle_ids(bundle_root: Path) -> dict[str, Path]:
         if p.name in RESERVED_MD:
             continue
         fm, _err, _body = parse_concept(p)
-        if not isinstance(fm, dict):
+        if not is_concept(fm):
             continue
         cid = fm.get("id")
         if cid:
@@ -1136,23 +1315,63 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
     concepts = []
     ids: dict[str, str] = {}
 
-    md_files = [p for p in bundle_rglob(bundle, "*.md") if p.name not in RESERVED_MD]
+    all_md = sorted(bundle_rglob(bundle, "*.md"))
+    md_files = [p for p in all_md if p.name not in RESERVED_MD]
+
+    # Reserved files keep their shapes (OKF v0.3 §8, §9; SPEC §10): no frontmatter on
+    # log.md or on an index.md below the root; the root index.md MAY carry bundle
+    # metadata, and SHOULD declare okf_version.
+    for p in all_md:
+        if p.name not in RESERVED_MD:
+            continue
+        rel = str(p.relative_to(bundle))
+        text = p.read_text(encoding="utf-8")
+        has_fm = text.startswith("---\n") or text.startswith("---\r\n")
+        if p.name == "log.md":
+            if has_fm:
+                findings.append(Finding("error", rel, "log.md has no frontmatter (OKF v0.3 §9)"))
+            for ln in text.splitlines():
+                if ln.startswith("## ") and not DATE_ONLY_RE.match(ln[3:].strip()):
+                    findings.append(Finding("error", rel, f"log.md date heading `{ln[3:].strip()}` must be YYYY-MM-DD (OKF v0.3 §9)"))
+            continue
+        if p.parent.resolve() != bundle.resolve():
+            if has_fm:
+                findings.append(Finding("error", rel, "an index.md below the bundle root has no frontmatter (OKF v0.3 §8)"))
+            continue
+        if not has_fm:
+            continue
+        ifm, ierr, _ = parse_concept(p)
+        if ifm is None or ifm == "PARSE_ERROR":
+            findings.append(Finding("error", rel, f"root index.md frontmatter does not parse as a mapping: {ierr or 'no closing ---'}"))
+            continue
+        m = FM_RE.match(text)
+        for k in repeated_top_keys(m.group(1) if m else ""):
+            findings.append(Finding("error", rel, f"frontmatter repeats the key `{k}`; keys must be unique (OKF v0.3 §4)"))
+        ver = ifm.get("okf_version")
+        if ver in (None, ""):
+            findings.append(Finding("warning", rel, 'root index.md has frontmatter but no `okf_version` — add okf_version: "0.3" (OKF v0.3 §8.1)'))
+        elif not isinstance(ver, str):
+            findings.append(Finding("warning", rel, f'quote okf_version as a string, e.g. "0.3" (OKF v0.3 §4, §8.1); found {ver}'))
 
     # First pass: parse + collect ids (Level 0 + id collection)
     parsed = {}
-    for p in sorted(md_files):
+    for p in md_files:
         rel = str(p.relative_to(bundle))
         fm, err, body = parse_concept(p)
         if fm is None:
-            findings.append(Finding("error", rel, "no YAML frontmatter (OKF/AI-XF require it)"))
+            findings.append(Finding("warning", rel, "not a concept: the file has no frontmatter, so consumers skip it (OKF v0.3 §3.2)"))
             continue
         if fm == "PARSE_ERROR":
             findings.append(Finding("error", rel, f"frontmatter parse error: {err}"))
             continue
+        m = FM_RE.match(p.read_text(encoding="utf-8"))
+        for k in repeated_top_keys(m.group(1) if m else ""):
+            findings.append(Finding("error", rel, f"frontmatter repeats the key `{k}`; keys must be unique (OKF v0.3 §4)"))
         typ = fm.get("type")
-        if not typ or not str(typ).strip():
-            findings.append(Finding("error", rel, "missing or empty required field `type`"))
-        elif federation is not None and federation.get("vocab_types") is not None \
+        if not is_concept(fm):
+            findings.append(Finding("warning", rel, "not a concept: the frontmatter has no non-empty `type`, so consumers skip it (OKF v0.3 §3.2)"))
+            continue
+        if federation is not None and federation.get("vocab_types") is not None \
                 and str(typ) not in federation["vocab_types"]:
             findings.append(Finding("warning", rel, f"type `{typ}` is not in the federation vocabulary (tolerated — SPEC §5.1)"))
         parsed[rel] = (fm, body, p)
@@ -1222,8 +1441,10 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
             if isinstance(al, str) and al not in ids:
                 alias_to_id.setdefault(al, str(aid))
 
+    fallback = root_fallback(bundle)
+
     def path_id(p: Path, to: str):
-        for cand in (p.parent / to, bundle / to):
+        for cand in path_candidates(to, p.parent, bundle, fallback, decode=True):
             hit = path_to_id.get(cand.resolve())
             if hit:
                 return hit
@@ -1248,7 +1469,45 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
             st = fm.get("status")
             if st is not None and str(st) not in OKF_STATUS:
                 hint = " — use `stable`" if str(st) == "active" else ""
-                findings.append(Finding("warning", rel, f"`status: {st}` is not an OKF v0.2 value (draft | stable | deprecated){hint}"))
+                findings.append(Finding("warning", rel, f"`status: {st}` is not an OKF value (draft | stable | deprecated); "
+                                        f"OKF v0.3 consumers treat the concept as not current and leave it out (§5.4){hint}"))
+            # superseded_by (OKF v0.3 §5.4): one path to the replacement, meaningful only
+            # when deprecated. A tombstone that names its successor only with an AI-XF
+            # edge hides it from OKF-only consumers (SPEC §6.6).
+            sb = fm.get("superseded_by")
+            if sb not in (None, ""):
+                if str(st) != "deprecated":
+                    findings.append(Finding("warning", rel, "`superseded_by` has a meaning only with `status: deprecated` (OKF v0.3 §5.4)"))
+                sbs = str(sb)
+                if not sbs.startswith(("http://", "https://")) and not any(
+                        c.is_file() and is_concept(parse_concept(c)[0])
+                        for c in path_candidates(sbs, p.parent, bundle, fallback, decode=True)):
+                    findings.append(Finding("warning", rel, f"`superseded_by: {sbs}` does not resolve to a concept in the bundle "
+                                            "— it is a path, e.g. `/concepts/new.md` (OKF v0.3 §5.4, §6.2)"))
+                else:
+                    # SPEC §6.6: the field and the AI-XF successor edge name the same concept
+                    sb_id = path_id(p, sbs)
+                    edge_ids = set()
+                    for ln in as_list(fm.get("links")):
+                        if isinstance(ln, dict) and str(ln.get("rel")) in SUCCESSOR_RELS and ln.get("to"):
+                            t = str(ln["to"])
+                            edge_ids.add(t if t in ids else (path_id(p, t) or alias_to_id.get(t) or t))
+                    if sb_id and edge_ids and sb_id not in edge_ids:
+                        findings.append(Finding("warning", rel, f"`superseded_by` names `{sb_id}` but the successor edge names "
+                                                f"`{', '.join(sorted(edge_ids))}` — OKF consumers follow `superseded_by` (SPEC §6.6)"))
+            elif str(st) == "deprecated" and any(isinstance(ln, dict) and str(ln.get("rel")) in SUCCESSOR_RELS
+                                                 for ln in as_list(fm.get("links"))):
+                findings.append(Finding("warning", rel, "deprecated with a successor edge but no `superseded_by` — "
+                                        "OKF-only consumers cannot find the replacement; add the path (SPEC §6.6, OKF v0.3 §5.4)"))
+            # tags: a YAML list; a scalar is one tag, never split at commas (OKF v0.3 §11.2)
+            tags = fm.get("tags")
+            if tags is not None and not isinstance(tags, list):
+                hint = " — a comma inside it does not make two tags" if "," in str(tags) else ""
+                findings.append(Finding("warning", rel, f"write `tags` as a YAML list (OKF v0.3 §4.1, §11.2){hint}"))
+            # verification events need both `by` and `at`; consumers ignore one without (OKF v0.3 §5.2)
+            for i, v in enumerate(as_list(fm.get("verified"))):
+                if not isinstance(v, dict) or not v.get("by") or v.get("at") in (None, ""):
+                    findings.append(Finding("warning", rel, f"verified[{i}] needs both `by` and `at`; consumers ignore it (OKF v0.3 §5.2)"))
             for idx, src in enumerate(as_list(fm.get("sources"))):
                 if isinstance(src, dict) and "withheld" in src:
                     # SPEC §7.5 redaction marker: a count, never a resource
@@ -1259,16 +1518,27 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
                 if isinstance(src, dict) and not src.get("resource"):
                     hint = " — rename `uri` to `resource`" if src.get("uri") else ""
                     findings.append(Finding("warning", rel, f"sources[{idx}] has no `resource` (REQUIRED by OKF v0.2){hint}"))
-            # timestamps: ISO 8601 datetime with an explicit offset (SPEC §5.6,
-            # OKF v0.2 since PR #6). A bare date is still read (as 00:00 UTC).
+            # timestamps (SPEC §5.6, OKF v0.3 §5): a date-time with an offset, or a date
+            # only (00:00 UTC that day). A date-time with no offset is not valid OKF v0.3.
             for where, ts in timestamps_of(fm):
-                if ts is not None and not has_offset(ts):
-                    shown = ts.isoformat() if isinstance(ts, (date, datetime)) else ts   # same text under both parsers
-                    findings.append(Finding("warning", rel, f"`{where}: {shown}` is not an ISO 8601 datetime with an "
-                                            "offset (SPEC §5.6) — write e.g. `2027-02-20T00:00:00Z`; read as 00:00 UTC"))
+                if ts in (None, ""):
+                    continue
+                form = timestamp_form(ts)
+                shown = ts.isoformat() if isinstance(ts, (date, datetime)) else ts   # same text under both parsers
+                if form == "no-offset":
+                    findings.append(Finding("warning", rel, f"`{where}: {shown}` is a date-time with no offset, which OKF v0.3 does not "
+                                            "accept (§5) — write e.g. `2027-02-20T00:00:00Z`. AI-XF reads it as UTC; an OKF "
+                                            "consumer treats it as malformed, and a malformed `stale_after` as never fresh"))
+                elif form == "malformed":
+                    findings.append(Finding("warning", rel, f"`{where}: {shown}` is not an RFC 3339 date-time with an offset or a date "
+                                            "(OKF v0.3 §5)"))
+                elif form == "date" and (where == "generated.at" or re.search(r"verified\[\d+\]\.at$", where)):
+                    findings.append(Finding("warning", rel, f"`{where}: {shown}` is a date only — write a date-time, because consumers "
+                                            "compare `generated.at` with `verified[].at` (OKF v0.3 §5, §5.3)"))
             for where, actor in actors_of(fm):
                 if str(actor).startswith(BAD_ACTOR_PREFIXES):
-                    findings.append(Finding("warning", rel, f"{where} `{actor}` is not OKF's actor convention — use `<producer>/<version>`, `human:<id>` or `process:<id>`"))
+                    findings.append(Finding("warning", rel, f"{where} `{actor}` is not OKF's actor convention — use `<producer>/<version>`, "
+                                            "`human:<id>`, `team:<id>`, `process:<id>` or another `<scheme>:<id>` (OKF v0.3 §7)"))
             # media entries
             media = fm.get("media")
             if media is not None:
@@ -1291,7 +1561,7 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
             if not isinstance(links, list):
                 findings.append(Finding("error", rel, "`links` must be a list"))
                 continue
-            btargets = body_link_targets(body, p.parent, bundle, path_to_id)
+            btargets = body_link_targets(body, p.parent, bundle, path_to_id, fallback)
             if declared_rels is None:
                 declared_rels = bundle_declared_rels(bundle)
             for idx, link in enumerate(links):
@@ -1327,6 +1597,9 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
                 ev = link.get("verified")
                 if ev is not None and not all(isinstance(x, dict) and x.get("by") for x in as_list(ev)):
                     findings.append(Finding("error", rel, f"{where} `verified` must be a list of maps with `by` (§6.1)"))
+                elif ev is not None and not all(x.get("at") not in (None, "") for x in as_list(ev)):
+                    findings.append(Finding("warning", rel, f"{where} `verified` event with no `at` is ignored when the edge's tier is "
+                                            "derived (§6.1, OKF v0.3 §5.2)"))
                 if res is not None:
                     if not isinstance(res, dict) or not res.get("by"):
                         findings.append(Finding("error", rel, f"{where} `resolved` must be a mapping with `by`"))
@@ -1435,7 +1708,7 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
                 if not isinstance(link, dict):
                     continue
                 to = str(link.get("to") or "")
-                if "/" in to and not to.endswith(".md") and not to.startswith(".") \
+                if "/" in to and not to.endswith(".md") and not to.startswith((".", "/")) \
                         and qualified_parts(to) is None:
                     findings.append(Finding("error", rel, f"links[{idx}] `to: {to}` is not a well-formed qualified reference (`namespace/id`)"))
 
@@ -1458,7 +1731,9 @@ def run(bundle: Path, level: int, federation: dict | None = None, fed_findings: 
 
 
 def concepts_count(bundle: Path) -> int:
-    return len([p for p in bundle_rglob(bundle, "*.md") if p.name not in RESERVED_MD])
+    """Concepts only: a .md with no frontmatter or no `type` is not one (OKF v0.3 §3.2)."""
+    return len([p for p in bundle_rglob(bundle, "*.md")
+                if p.name not in RESERVED_MD and is_concept(parse_concept(p)[0])])
 
 
 def resolve_main(fed_path: Path, from_ns: str, from_concept: str, to: str) -> int:
@@ -1481,7 +1756,7 @@ def resolve_main(fed_path: Path, from_ns: str, from_concept: str, to: str) -> in
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Validate an AI-XF v0.3 bundle.")
+    ap = argparse.ArgumentParser(description="Validate an AI-XF bundle (v0.6 proposed; OKF v0.3 compatible).")
     ap.add_argument("bundle", type=Path, help="path to the bundle directory")
     ap.add_argument("--level", type=int, default=2, choices=[0, 1, 2, 3],
                     help="highest conformance level to check (default 2)")
