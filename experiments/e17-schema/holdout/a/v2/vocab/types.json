@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "fields": [
+    {
+      "name": "x-cider-team",
+      "type": "string",
+      "definition": "Working group that keeps this concept."
+    },
+    {
+      "name": "x-cider-season",
+      "type": "integer",
+      "definition": "Harvest year the concept mainly concerns."
+    },
+    {
+      "name": "x-cider-review-due",
+      "type": "date",
+      "definition": "Date the next review is planned."
+    }
+  ],
+  "values": [
+    {
+      "name": "Person",
+      "definition": "A member, volunteer or adviser of the co-op.",
+      "fields": [
+        {
+          "name": "x-cider-role",
+          "type": "string",
+          "values": [
+            "picker",
+            "presser",
+            "blender",
+            "driver",
+            "coordinator",
+            "advisor"
+          ],
+          "required": true,
+          "definition": "Main job."
+        },
+        {
+          "name": "x-cider-joined",
+          "type": "date",
+          "definition": "Date they joined."
+        },
+        {
+          "name": "x-cider-volunteer",
+          "type": "boolean",
+          "definition": "True for unpaid helpers."
+        },
+        {
+          "name": "x-cider-skills",
+          "type": "string",
+          "list": true,
+          "definition": "Skills they bring."
+        }
+      ]
+    },
+    {
+      "name": "Plot",
+      "definition": "An orchard parcel the co-op picks or rents.",
+      "fields": [
+        {
+          "name": "x-cider-area-ha",
+          "type": "number",
+          "definition": "Area in hectares."
+        },
+        {
+          "name": "x-cider-tree-count",
+          "type": "integer",
+          "definition": "Trees counted at last survey."
+        },
+        {
+          "name": "x-cider-rent",
+          "type": "decimal",
+          "required": true,
+          "definition": "Yearly rent in pounds."
+        },
+        {
+          "name": "x-cider-soil",
+          "type": "map",
+          "definition": "Latest soil test.",
+          "fields": [
+            {
+              "name": "ph",
+              "type": "number",
+              "definition": "Measured pH."
+            },
+            {
+              "name": "tested",
+              "type": "date",
+              "definition": "Date of the test."
+            },
+            {
+              "name": "notes",
+              "type": "string",
+              "definition": "Comment on the result."
+            }
+          ]
+        },
+        {
+          "name": "x-cider-grass-cut",
+          "type": "datetime",
+          "definition": "Last time the grass was cut."
+        }
+      ]
+    },
+    {
+      "name": "Variety",
+      "definition": "An apple or pear variety we grow.",
+      "fields": [
+        {
+          "name": "x-cider-class",
+          "type": "string",
+          "values": [
+            "bittersweet",
+            "bittersharp",
+            "sharp",
+            "sweet",
+            "perry"
+          ],
+          "definition": "Cider fruit class."
+        },
+        {
+          "name": "x-cider-harvest-weeks",
+          "type": "integer",
+          "list": true,
+          "definition": "Calendar weeks it is usually picked."
+        },
+        {
+          "name": "x-cider-sg-typical",
+          "type": "number",
+          "definition": "Typical juice specific gravity."
+        }
+      ]
+    },
+    {
+      "name": "Equipment",
+      "definition": "Press, tank, cask or other kit.",
+      "fields": [
+        {
+          "name": "x-cider-purchased",
+          "type": "date",
+          "definition": "Purchase date."
+        },
+        {
+          "name": "x-cider-price",
+          "type": "decimal",
+          "required": true,
+          "definition": "Price paid in pounds."
+        },
+        {
+          "name": "x-cider-capacity-l",
+          "type": "number",
+          "definition": "Capacity in litres."
+        },
+        {
+          "name": "x-cider-serviced",
+          "type": "datetime",
+          "definition": "Last service."
+        }
+      ]
+    },
+    {
+      "name": "Supplier",
+      "definition": "A business we buy from.",
+      "fields": [
+        {
+          "name": "x-cider-lead-days",
+          "type": "integer",
+          "definition": "Usual days from order to delivery."
+        },
+        {
+          "name": "x-cider-minimum-order",
+          "type": "decimal",
+          "definition": "Smallest order in pounds."
+        },
+        {
+          "name": "x-cider-terms",
+          "type": "string",
+          "definition": "Payment terms."
+        }
+      ]
+    },
+    {
+      "name": "Process",
+      "definition": "A repeatable method or checklist.",
+      "fields": [
+        {
+          "name": "x-cider-duration-days",
+          "type": "integer",
+          "definition": "Days the process takes."
+        },
+        {
+          "name": "x-cider-temp-c",
+          "type": "number",
+          "definition": "Target temperature in Celsius."
+        },
+        {
+          "name": "x-cider-checklist",
+          "type": "string",
+          "list": true,
+          "definition": "Ordered steps."
+        }
+      ]
+    },
+    {
+      "name": "Batch",
+      "definition": "One pressing or blend, tracked by lot.",
+      "fields": [
+        {
+          "name": "x-cider-volume-l",
+          "type": "number",
+          "required": true,
+          "definition": "Litres made."
+        },
+        {
+          "name": "x-cider-abv",
+          "type": "decimal",
+          "definition": "Alcohol by volume, percent."
+        },
+        {
+          "name": "x-cider-pressed-at",
+          "type": "datetime",
+          "definition": "When pressing started."
+        },
+        {
+          "name": "x-cider-sold-out",
+          "type": "boolean",
+          "definition": "True once none is left."
+        },
+        {
+          "name": "x-cider-cost",
+          "type": "decimal",
+          "definition": "Total cost in pounds."
+        },
+        {
+          "name": "x-cider-lot",
+          "type": "integer",
+          "definition": "Lot number on the label."
+        },
+        {
+          "name": "x-cider-stages",
+          "type": "string",
+          "list": true,
+          "definition": "Stages it has been through."
+        }
+      ]
+    },
+    {
+      "name": "Finding",
+      "definition": "A lesson learned, with how well it is evidenced.",
+      "fields": [
+        {
+          "name": "x-cider-evidence-level",
+          "type": "string",
+          "values": [
+            "anecdote",
+            "trial",
+            "measured"
+          ],
+          "definition": "How strong the evidence is."
+        },
+        {
+          "name": "x-cider-trial-date",
+          "type": "date",
+          "definition": "When the trial or observation took place."
+        }
+      ]
+    }
+  ]
+}

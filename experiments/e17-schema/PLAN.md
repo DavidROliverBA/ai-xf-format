@@ -1,6 +1,6 @@
 # E17 plan: can a schema move a bundle between databases without custom code?
 
-**Draft, 2026-12-04. Nothing has been run.** The hypotheses, pass marks and decision
+**Written 2026-12-04, before any run; results in `e17-results.md`.** The hypotheses, pass marks and decision
 rules become fixed when this directory is committed.
 
 ## Why

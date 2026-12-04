@@ -23,6 +23,7 @@ the numbers land in [`RESULTS.md`](./RESULTS.md).
 | `e14-withheld-links/` | E14 | Can a link be withheld without naming its target, the way §7.5 withholds sources? Pre-registered; all five hypotheses passed |
 | `e15-precedence/` | E15 | Does one written resolution order (aliases, nested bundles, byte order, a declared `precedence`) make every consumer resolve a federation the same way? Pre-registered; all five hypotheses passed, 25 / 25 cases agreed with an independent implementation |
 | `e13-canonical/` | E13 | Can a canonical serialisation make two implementations, and a database, write the same bytes for the same concept? Pre-registered in `PLAN.md`; all six hypotheses passed (192 concepts, two implementations byte-identical) |
+| `e17-schema/` | E17 | Can a schema in the vocabulary files move knowledge between Postgres and Neo4j through AI-XF, with no custom code? Pre-registered; five of eight hypotheses passed, nothing was lost, E17b needed |
 
 Everything here is a fixture, not a product. Re-run with the commands in each
 directory's `run.sh`; each experiment records the tool and client versions it

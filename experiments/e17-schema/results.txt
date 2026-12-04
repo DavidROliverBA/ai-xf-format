@@ -1,0 +1,109 @@
+8 bundles in <workdir>/a
+# H4
+86 / 87 agree three ways
+# H1 and H2: hv1
+import pg: 42 concepts, 62 links, 5 files, 10 warnings, 112 ms
+export pg: 47 files, 25 ms
+concepts 42/42 identical, other files 5/5 identical
+import neo: 42 concepts, 62 links, 5 files, 10 warnings, 1867 ms
+export neo: 47 files, 688 ms
+concepts 42/42 identical, other files 5/5 identical
+import pg: 42 concepts, 62 links, 5 files, 10 warnings, 92 ms
+export pg: 47 files, 25 ms
+concepts 42/42 identical, other files 5/5 identical
+104 records to judge
+pg: declared values in columns 169/169, links as rows or edges 62/62, misplaced 0
+neo: declared values in columns 169/169, links as rows or edges 62/62, misplaced 0
+# H1 and H2: hv2
+import pg: 52 concepts, 76 links, 5 files, 5 warnings, 110 ms
+export pg: 57 files, 27 ms
+concepts 52/52 identical, other files 5/5 identical
+import neo: 52 concepts, 76 links, 5 files, 5 warnings, 1891 ms
+export neo: 57 files, 733 ms
+concepts 52/52 identical, other files 5/5 identical
+import pg: 52 concepts, 76 links, 5 files, 5 warnings, 118 ms
+export pg: 57 files, 26 ms
+concepts 52/52 identical, other files 5/5 identical
+128 records to judge
+pg: declared values in columns 220/220, links as rows or edges 76/76, misplaced 0
+neo: declared values in columns 220/220, links as rows or edges 76/76, misplaced 0
+# H1 and H2: a
+import pg: 201 concepts, 605 links, 32 files, 1 warnings, 171 ms
+export pg: 233 files, 65 ms
+concepts 201/201 identical, other files 32/32 identical
+import neo: 201 concepts, 605 links, 32 files, 1 warnings, 2139 ms
+export neo: 233 files, 609 ms
+concepts 201/201 identical, other files 32/32 identical
+import pg: 201 concepts, 605 links, 32 files, 1 warnings, 166 ms
+export pg: 233 files, 56 ms
+concepts 201/201 identical, other files 32/32 identical
+806 records to judge
+pg: declared values in columns 214/214, links as rows or edges 605/605, misplaced 0
+neo: declared values in columns 214/214, links as rows or edges 605/605, misplaced 0
+# Sensitivity: each of these must report a change
+fault links: 1 made
+concepts 200/201 identical, other files 32/32 identical
+fault verified: 1 made
+concepts 200/201 identical, other files 32/32 identical
+fault offset: 1 made
+concepts 200/201 identical, other files 32/32 identical
+# H5
+validator: identical (45830 bytes)
+donotes: identical (14000 bytes)
+longview: identical (11941 bytes)
+# H6
+q1: 7 answers, Postgres same, Neo4j same
+q2: 9 answers, Postgres same, Neo4j same
+q3: 90 answers, Postgres DIFFERENT, Neo4j DIFFERENT
+   pg missing [] extra ["ai-concepts/agent-self-improvement-anti-patterns"]
+   neo missing [] extra ["ai-concepts/agent-self-improvement-anti-patterns"]
+q4: 8 answers, Postgres same, Neo4j same
+q5: 2 answers, Postgres same, Neo4j same
+q6: 47 answers, Postgres same, Neo4j same
+q7: 92 answers, Postgres same, Neo4j same
+q8: 8 answers, Postgres same, Neo4j same
+q9: 2 answers, Postgres same, Neo4j same
+q10: 2 answers, Postgres same, Neo4j same
+q11: 8 answers, Postgres same, Neo4j same
+q12: 2 answers, Postgres same, Neo4j same
+Postgres 11/12, Neo4j 11/12
+# H7
+guessed wrongly 8/39 declared fields (21%): not seen 3, refuses a valid value 2, type lost 3
+   Process.x-cider-temp-c: guessed string, schema number, refuses 14.5
+   Finding.x-cider-trial-date: guessed string, schema date
+   Batch.x-cider-season: not seen in version 1
+   Equipment.x-cider-price: guessed string, schema decimal
+   Plot.x-cider-soil.ph: guessed string, schema number, refuses 6.9
+   Plot.x-cider-grass-cut: guessed string, schema datetime
+   Plot.x-cider-season: not seen in version 1
+   Plot.x-cider-review-due: not seen in version 1
+# H8: museum
+import pg: 24 concepts, 34 links, 4 files, 2 warnings, 100 ms
+concepts 24/24 identical, other files 4/4 identical
+values 152/152 the same; foreign keys: source 39, Postgres 39, Neo4j 39
+q1: 2 rows, Postgres same, Neo4j same
+q2: 1 rows, Postgres same, Neo4j same
+q3: 3 rows, Postgres same, Neo4j same
+q4: 3 rows, Postgres same, Neo4j same
+q5: 2 rows, Postgres same, Neo4j same
+q6: 2 rows, Postgres same, Neo4j same
+q7: 2 rows, Postgres same, Neo4j same
+q8: 1 rows, Postgres same, Neo4j same
+Postgres 8/8, Neo4j 8/8
+AI-XF validator — bundle: <workdir>/b1/x1/museum
+PASS at level 3 (0 error(s), 0 warning(s))
+# H8: holdout B
+import pg: 218 concepts, 398 links, 4 files, 0 warnings, 121 ms
+concepts 218/218 identical, other files 4/4 identical
+values 1451/1451 the same; foreign keys: source 398, Postgres 398, Neo4j 398
+q1: 3 rows, Postgres same, Neo4j same
+q2: 5 rows, Postgres same, Neo4j same
+q3: 3 rows, Postgres same, Neo4j same
+q4: 8 rows, Postgres same, Neo4j DIFFERENT
+   neo  [8,"Caspian Holloway",0] wanted undefined
+q5: 5 rows, Postgres same, Neo4j same
+q6: 8 rows, Postgres same, Neo4j same
+Postgres 6/6, Neo4j 5/6
+PASS at level 3 (0 error(s), 0 warning(s))
+# H3
+231 custom names, 0 found in the source []

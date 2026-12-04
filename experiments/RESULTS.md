@@ -257,6 +257,14 @@ The two misses (q09, q11) need a second hop that one search-then-get cannot make
 
 ---
 
+## E17: a schema that moves knowledge between databases (pre-registered)
+
+**2026-12-04.** Full results in [`e17-schema/e17-results.md`](./e17-schema/e17-results.md). Types and rels declare their fields in
+the vocabulary files; AI-XF is the only thing passed between Postgres and Neo4j. Five of eight hypotheses passed. Every
+concept in every corpus came back identical, and two databases that were never AI-XF handed over all 1,603 values and
+437 foreign keys. Missed: H4 (86/87, an unclear test instruction), H6 (11/12, SPEC §7.1 does not say what `generated` without
+`at` means) and H8 (13/14 in Neo4j, which has no exact decimals). **Decision: nothing enters the spec until E17b.**
+
 ## Summary and the v0.4 gate
 
 Six planned experiments plus one on real data, one day of agent time, all reproducible from this directory. What they changed in the spec:
