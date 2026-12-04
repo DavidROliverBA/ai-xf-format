@@ -1,0 +1,9 @@
+{
+  "name": "e19-unattended",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "yaml": "^2.8.1"
+  }
+}

@@ -1,6 +1,7 @@
 # Proposed rules for knowledge that no person checks
 
-**Draft, 2026-12-04. Untested. `SPEC.md` and `CURATOR.md` are unchanged.**
+**Draft 2, 2026-12-04. `SPEC.md` and `CURATOR.md` are unchanged.** Draft 1 (`2db6d63`) had three holes, found while writing
+the test and closed before any run: rules 5.2 and 6.
 
 Today AI-XF waits for a person in four places: merging, splitting or retiring knowledge; settling a contradiction;
 raising confidence; and the top trust tier. With nobody there, the queue only grows.
@@ -18,12 +19,14 @@ knowledge stays usable but is labelled unchecked, and nothing waits.
 4. **Every check expires**, after a set time or when a source changes. It is then run again.
 5. **Contradictions are settled by evidence, in this order:**
    1. a test or an attested computation (OKF §10) that can be run now;
-   2. the side whose sources pass rule 3, when the other side's do not;
+   2. the side whose sources support it, when the other side's sources were read and say it is wrong
+      (a source that cannot be opened loses nothing);
    3. the later edition, when both cite the same source.
 
    Otherwise the contradiction stays open and readers are given both sides. No votes, and no use of `confidence`.
-6. **Everything can be undone.** Agents may merge, split and retire, after a rule 3 check, leaving a tombstone and the old text.
-   They never delete.
+6. **Everything can be undone, and nothing is quietly lost.** Agents never delete. Merging and splitting may add nothing and
+   lose nothing: old and new text are checked against each other, both ways. Retiring needs a source that says the text is wrong.
+   Checked text may only be replaced by text that also passes.
 7. **The system stops itself.** Faults are planted in every run. If the checker misses too many, or a run changes too much of the
    bundle, the run is undone and the bundle becomes read-only until a run passes on a copy.
 8. **Agents cannot change the rules**, the limits or the checker, and never write a `human:` actor.
@@ -61,16 +64,6 @@ Measured on the two real bundles, 165 concepts (psychology 102, AI concepts 63):
 - They govern changes to a knowledge base. Actions outside it (payments, messages) need their own rules, and so do legal
   requests to erase data.
 
-## How to test it (E19)
+## How it is tested
 
-Take copies of real concepts whose sources can be opened. Alter half of the claims, then let the rules run with no person involved.
-Suggested pass marks, to be fixed before any run:
-
-| Measure | Pass mark |
-|---|---|
-| Altered claims caught | at least 95% |
-| Sound claims wrongly rejected | at most 10% |
-| Checks that survive an edit to the text | 0 |
-| Merges and retirements that cannot be undone exactly | 0 |
-| Contradictions settled the wrong way | 0; staying open is allowed |
-| Runs with a deliberately broken checker that stop themselves | all |
+See [`PLAN.md`](./PLAN.md).

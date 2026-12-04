@@ -1,0 +1,11 @@
+[{"name":"check, then an edit that fails, then one that passes","rule":1,
+"files":{"concepts/tea.md":"---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n","concepts/a.md":"---\ntype: Concept\nid: a\n---\nAlpha is one.\n","concepts/b.md":"---\ntype: Concept\nid: b\n---\nBeta is two.\n"},
+"sources":{"https://x.test/tea":"Tea has caffeine. Tea is a drink."},
+"steps":[
+{"at":"2026-12-01T00:00:00Z","actor":"w/1","op":"check","path":"concepts/tea.md","expect":"accept"},
+{"at":"2026-12-02T00:00:00Z","actor":"w/1","op":"write","path":"concepts/tea.md","text":"---\ntype: Concept\nid: tea\n---\nTea is blue.\n","expect":"refuse"},
+{"at":"2026-12-02T00:00:00Z","actor":"w/1","op":"merge","from":["concepts/a.md","concepts/b.md"],"path":"concepts/c.md","text":"---\ntype: Concept\nid: c\n---\nAlpha is one.\nBeta is two.\n","expect":"accept"},
+{"at":"2026-12-02T00:00:00Z","actor":"w/1","op":"delete","path":"concepts/tea.md","expect":"refuse"},
+{"op":"source-changes","resource":"https://x.test/tea","text":"NOT: Tea has caffeine."},
+{"at":"2026-12-03T00:00:00Z","actor":"w/1","op":"retire","path":"concepts/tea.md","expect":"accept"}],
+"trust":[{"path":"concepts/tea.md","at":"2026-12-04T00:00:00Z","expect":"unverified"},{"path":"concepts/a.md","at":"2026-12-04T00:00:00Z","expect":"unverified"}]}]
