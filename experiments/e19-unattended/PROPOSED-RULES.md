@@ -1,6 +1,6 @@
 # Proposed rules for knowledge that no person checks
 
-**Draft 2, 2026-12-04. `SPEC.md` and `CURATOR.md` are unchanged.** Draft 1 (`2db6d63`) had three holes, found while writing
+**Superseded by [`round-3/RULES.md`](./round-3/RULES.md); results in [`e19-results.md`](./e19-results.md).** Draft 2, 2026-12-04. `SPEC.md` and `CURATOR.md` are unchanged. Draft 1 (`2db6d63`) had three holes, found while writing
 the test and closed before any run: rules 5.2 and 6.
 
 Today AI-XF waits for a person in four places: merging, splitting or retiring knowledge; settling a contradiction;

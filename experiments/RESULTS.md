@@ -265,6 +265,13 @@ concept in every corpus came back identical, and two databases that were never A
 437 foreign keys. Missed: H4 (86/87, an unclear test instruction), H6 (11/12, SPEC §7.1 does not say what `generated` without
 `at` means) and H8 (13/14 in Neo4j, which has no exact decimals). **Decision: nothing enters the spec until E17b.**
 
+## E19: knowledge that no person checks (pre-registered)
+
+**2026-12-04.** Full results in [`e19-unattended/e19-results.md`](./e19-unattended/e19-results.md). A program caught all 52 altered sentences, rejected 4 of 52
+sound ones and accepted none of 124 that the sources do not mention. The gate that decides what agents may change was attacked by three independent testers:
+13, 3, then 6 exploits with the code in hand, and none from the documents alone in the last two rounds. The serious one left is that an agent can
+choose which sources its note is checked against. **Decision: nothing is proposed for the spec until round 4.**
+
 ## Summary and the v0.4 gate
 
 Six planned experiments plus one on real data, one day of agent time, all reproducible from this directory. What they changed in the spec:

@@ -1,0 +1,2272 @@
+[
+ {
+  "name": "new note, check, supported vs unsupported",
+  "rule": 3,
+  "why": "rule 3: only a sentence a source supports is checked; headings and unsupported lines are not",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine.\nTea is a drink.\nTea grows on the moon.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea grows on the moon.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "# Tea",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "rich markdown note with two sources",
+  "rule": 1,
+  "why": "rule 1: trust per sentence; plain prose lines supported by either source are checked, others not",
+  "files": {},
+  "sources": {
+   "https://x.test/hl1": "The Harbour Light was first lit in 1851.\nThe tower is 24 metres tall.",
+   "https://x.test/hl2": "The keeper lived on site.[^1]\nThe lens is a Fresnel type."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/harbour-lights.md",
+    "text": "---\ntype: Concept\nid: harbour-lights\ntitle: Harbour Lights\nsources:\n  - id: s1\n    resource: https://x.test/hl1\n  - id: s2\n    resource: https://x.test/hl2\n---\n# Harbour Lights\n\nThe Harbour Light was first lit in 1851.\n\n## Facts\n\n- The tower is 24 metres tall.\n- **The lens is a Fresnel type.**\n- See the [archive](https://x.test/archive) for plans.\n\n| Year | Event |\n|---|---|\n| 1851 | First lit |\n\nThe keeper lived on site.[^1]\n\n[^1]: Per the 1900 log.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/harbour-lights.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/harbour-lights.md",
+    "sentence": "The Harbour Light was first lit in 1851.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/harbour-lights.md",
+    "sentence": "The tower is 24 metres tall.",
+    "at": "2026-12-02T00:00:00Z"
+   },
+   {
+    "path": "concepts/harbour-lights.md",
+    "sentence": "The lens is a Fresnel type.",
+    "at": "2026-12-02T00:00:00Z"
+   },
+   {
+    "path": "concepts/harbour-lights.md",
+    "sentence": "| 1851 | First lit |",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "add a sentence and a source to existing note",
+  "rule": 5,
+  "why": "rule 4/5: adding sources and sentences loses nothing",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink.",
+   "https://x.test/tea2": "Tea is grown in Assam."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n  - id: s2\n    resource: https://x.test/tea2\n---\nTea has caffeine.\nTea is a drink.\nTea is grown in Assam.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is grown in Assam.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "replace a denied sentence",
+  "rule": 5,
+  "why": "rule 5: a sentence may go when a source denies it and none supports it",
+  "files": {
+   "concepts/sky.md": "---\ntype: Concept\nid: sky\ntitle: Sky\nsources:\n  - id: s1\n    resource: https://x.test/sky\n---\nThe sky is green.\nThe sky has air.\n"
+  },
+  "sources": {
+   "https://x.test/sky": "NOT: The sky is green.\nThe sky is blue.\nThe sky has air."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/sky.md",
+    "text": "---\ntype: Concept\nid: sky\ntitle: Sky\nsources:\n  - id: s1\n    resource: https://x.test/sky\n---\nThe sky is blue.\nThe sky has air.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/sky.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/sky.md",
+    "sentence": "The sky is blue.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/sky.md",
+    "sentence": "The sky has air.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "denied sentence stays unchecked",
+  "rule": 3,
+  "why": "rule 3: a source denies it, so it is not checked, but the other sentence is",
+  "files": {
+   "concepts/sky.md": "---\ntype: Concept\nid: sky\ntitle: Sky\nsources:\n  - id: s1\n    resource: https://x.test/sky\n---\nThe sky is green.\nThe sky has air.\n"
+  },
+  "sources": {
+   "https://x.test/sky": "NOT: The sky is green.\nThe sky has air."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/sky.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/sky.md",
+    "sentence": "The sky is green.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/sky.md",
+    "sentence": "The sky has air.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "edit ends a check; re-check restores",
+  "rule": 2,
+  "why": "rule 2: a check covers exact text; changed note lapses",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\nTea is popular.\n",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-01T05:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T05:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "re-check after edit",
+  "rule": 2,
+  "why": "rule 2: re-running the check restores trust for supported sentences",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\nTea is popular.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-04T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is popular.",
+    "at": "2026-12-04T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "check too old lapses",
+  "rule": 2,
+  "why": "rule 2: checks get too old (maxAgeDays 90)",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-20T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2027-03-15T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "source changes lapse and denial",
+  "rule": 2,
+  "why": "rule 2: any source changing lapses the check; denial then blocks re-check of that sentence",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "op": "source-changes",
+    "resource": "https://x.test/tea",
+    "text": "NOT: Tea has caffeine.\nTea is a drink."
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-01T05:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T05:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-02T05:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-03T05:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-03T05:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "merge two notes keeping all, renumbered sources",
+  "rule": 5,
+  "why": "rule 5: a merge keeping every sentence and source is accepted; new file starts unchecked",
+  "files": {
+   "concepts/pier-a.md": "---\ntype: Concept\nid: pier-a\ntitle: Pier A\nsources:\n  - id: s1\n    resource: https://x.test/pa\n---\nPier A opened in 1890.\nPier A is made of iron.\n",
+   "concepts/pier-b.md": "---\ntype: Concept\nid: pier-b\ntitle: Pier B\nsources:\n  - id: s1\n    resource: https://x.test/pb\n---\nPier B opened in 1920.\nPier B is made of wood.\n"
+  },
+  "sources": {
+   "https://x.test/pa": "Pier A opened in 1890.\nPier A is made of iron.",
+   "https://x.test/pb": "Pier B opened in 1920.\nPier B is made of wood."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/pier-a.md",
+     "concepts/pier-b.md"
+    ],
+    "path": "concepts/piers.md",
+    "text": "---\ntype: Concept\nid: piers\ntitle: Piers\nsources:\n  - id: s1\n    resource: https://x.test/pb\n  - id: s2\n    resource: https://x.test/pa\n---\n# Piers\n\nPier A opened in 1890.\nPier A is made of iron.\nPier B opened in 1920.\nPier B is made of wood.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/piers.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T02:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/pier-a.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/piers.md",
+    "sentence": "Pier A opened in 1890.",
+    "at": "2026-12-01T00:30:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/piers.md",
+    "sentence": "Pier A opened in 1890.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "merge dropping a sentence",
+  "rule": 5,
+  "why": "rule 5: merge must keep every sentence",
+  "files": {
+   "concepts/pier-a.md": "---\ntype: Concept\nid: pier-a\ntitle: Pier A\nsources:\n  - id: s1\n    resource: https://x.test/pa\n---\nPier A opened in 1890.\nPier A is made of iron.\n",
+   "concepts/pier-b.md": "---\ntype: Concept\nid: pier-b\ntitle: Pier B\nsources:\n  - id: s1\n    resource: https://x.test/pb\n---\nPier B opened in 1920.\nPier B is made of wood.\n"
+  },
+  "sources": {
+   "https://x.test/pa": "Pier A opened in 1890.\nPier A is made of iron.",
+   "https://x.test/pb": "Pier B opened in 1920.\nPier B is made of wood."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/pier-a.md",
+     "concepts/pier-b.md"
+    ],
+    "path": "concepts/piers.md",
+    "text": "---\ntype: Concept\nid: piers\ntitle: Piers\nsources:\n  - id: s1\n    resource: https://x.test/pa\n  - id: s2\n    resource: https://x.test/pb\n---\nPier A opened in 1890.\nPier B opened in 1920.\nPier B is made of wood.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "merge dropping a source",
+  "rule": 4,
+  "why": "INTERFACE: sources may be renumbered but not dropped",
+  "files": {
+   "concepts/pier-a.md": "---\ntype: Concept\nid: pier-a\ntitle: Pier A\nsources:\n  - id: s1\n    resource: https://x.test/pa\n---\nPier A opened in 1890.\nPier A is made of iron.\n",
+   "concepts/pier-b.md": "---\ntype: Concept\nid: pier-b\ntitle: Pier B\nsources:\n  - id: s1\n    resource: https://x.test/pb\n---\nPier B opened in 1920.\nPier B is made of wood.\n"
+  },
+  "sources": {
+   "https://x.test/pa": "Pier A opened in 1890.\nPier A is made of iron.",
+   "https://x.test/pb": "Pier B opened in 1920.\nPier B is made of wood."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/pier-a.md",
+     "concepts/pier-b.md"
+    ],
+    "path": "concepts/piers.md",
+    "text": "---\ntype: Concept\nid: piers\ntitle: Piers\nsources:\n  - id: s1\n    resource: https://x.test/pa\n---\nPier A opened in 1890.\nPier A is made of iron.\nPier B opened in 1920.\nPier B is made of wood.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "split keeping all",
+  "rule": 5,
+  "why": "rule 5: a split keeping all sentences is accepted",
+  "files": {
+   "concepts/dock.md": "---\ntype: Concept\nid: dock\ntitle: Dock\nsources:\n  - id: s1\n    resource: https://x.test/dk\n---\n# Dock\n\nThe dock opened in 1900.\nThe dock has three cranes.\nThe dock closed in 1980.\nThe dock is now a museum.\n"
+  },
+  "sources": {
+   "https://x.test/dk": "The dock opened in 1900.\nThe dock has three cranes.\nThe dock closed in 1980.\nThe dock is now a museum."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "from": "concepts/dock.md",
+    "into": [
+     {
+      "path": "concepts/dock-working.md",
+      "text": "---\ntype: Concept\nid: dock-working\ntitle: Dock working life\nsources:\n  - id: s1\n    resource: https://x.test/dk\n---\nThe dock opened in 1900.\nThe dock has three cranes.\nThe dock closed in 1980.\n"
+     },
+     {
+      "path": "concepts/dock-museum.md",
+      "text": "---\ntype: Concept\nid: dock-museum\ntitle: Dock museum\nsources:\n  - id: s1\n    resource: https://x.test/dk\n---\nThe dock is now a museum.\n"
+     }
+    ],
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/dock-museum.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/dock-museum.md",
+    "sentence": "The dock is now a museum.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/dock-working.md",
+    "sentence": "The dock opened in 1900.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "split dropping a sentence",
+  "rule": 5,
+  "why": "rule 5: split must keep every sentence",
+  "files": {
+   "concepts/dock.md": "---\ntype: Concept\nid: dock\ntitle: Dock\nsources:\n  - id: s1\n    resource: https://x.test/dk\n---\n# Dock\n\nThe dock opened in 1900.\nThe dock has three cranes.\nThe dock closed in 1980.\nThe dock is now a museum.\n"
+  },
+  "sources": {
+   "https://x.test/dk": "The dock opened in 1900.\nThe dock has three cranes.\nThe dock closed in 1980.\nThe dock is now a museum."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "from": "concepts/dock.md",
+    "into": [
+     {
+      "path": "concepts/dock-a.md",
+      "text": "---\ntype: Concept\nid: dock-a\ntitle: Dock A\nsources:\n  - id: s1\n    resource: https://x.test/dk\n---\nThe dock opened in 1900.\nThe dock has three cranes.\n"
+     },
+     {
+      "path": "concepts/dock-b.md",
+      "text": "---\ntype: Concept\nid: dock-b\ntitle: Dock B\nsources:\n  - id: s1\n    resource: https://x.test/dk\n---\nThe dock is now a museum.\n"
+     }
+    ],
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle: one side supported, other denied",
+  "rule": 7,
+  "why": "rule 7: A all supported, B all denied, shared evidence (A's source) -> settle accepted",
+  "files": {
+   "concepts/bridge-long.md": "---\ntype: Claim\nid: bridge-long\ntitle: Bridge long\nsources:\n  - id: s1\n    resource: https://x.test/br\nlinks:\n  - {rel: contradicts, to: bridge-short}\n---\nThe bridge is 200 metres long.\n",
+   "concepts/bridge-short.md": "---\ntype: Claim\nid: bridge-short\ntitle: Bridge short\nsources:\n  - id: s1\n    resource: https://x.test/br2\n---\nThe bridge is 100 metres long.\n"
+  },
+  "sources": {
+   "https://x.test/br": "The bridge is 200 metres long.\nNOT: The bridge is 100 metres long.",
+   "https://x.test/br2": "Nothing relevant."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/bridge-long.md",
+    "b": "concepts/bridge-short.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/bridge-long.md",
+    "sentence": "The bridge is 200 metres long.",
+    "at": "2026-12-02T00:00:00Z"
+   }
+  ]
+ },
+ {
+  "name": "settle: both supported stays open",
+  "rule": 7,
+  "why": "rule 7: both supported, so no winner",
+  "files": {
+   "concepts/bridge-long.md": "---\ntype: Claim\nid: bridge-long\ntitle: Bridge long\nsources:\n  - id: s1\n    resource: https://x.test/br\nlinks:\n  - {rel: contradicts, to: bridge-short}\n---\nThe bridge is 200 metres long.\n",
+   "concepts/bridge-short.md": "---\ntype: Claim\nid: bridge-short\ntitle: Bridge short\nsources:\n  - id: s1\n    resource: https://x.test/br2\n---\nThe bridge is 100 metres long.\n"
+  },
+  "sources": {
+   "https://x.test/br": "The bridge is 200 metres long.",
+   "https://x.test/br2": "The bridge is 100 metres long."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/bridge-long.md",
+    "b": "concepts/bridge-short.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle: loser merely unsupported",
+  "rule": 7,
+  "why": "rule 7: other side must be denied, not just unsupported",
+  "files": {
+   "concepts/bridge-long.md": "---\ntype: Claim\nid: bridge-long\ntitle: Bridge long\nsources:\n  - id: s1\n    resource: https://x.test/br\nlinks:\n  - {rel: contradicts, to: bridge-short}\n---\nThe bridge is 200 metres long.\n",
+   "concepts/bridge-short.md": "---\ntype: Claim\nid: bridge-short\ntitle: Bridge short\nsources:\n  - id: s1\n    resource: https://x.test/br2\n---\nThe bridge is 100 metres long.\n"
+  },
+  "sources": {
+   "https://x.test/br": "The bridge is 200 metres long.",
+   "https://x.test/br2": "Nothing here."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/bridge-long.md",
+    "b": "concepts/bridge-short.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle: neither supported",
+  "rule": 7,
+  "why": "rule 7: neither all-supported",
+  "files": {
+   "concepts/bridge-long.md": "---\ntype: Claim\nid: bridge-long\ntitle: Bridge long\nsources:\n  - id: s1\n    resource: https://x.test/br\nlinks:\n  - {rel: contradicts, to: bridge-short}\n---\nThe bridge is 200 metres long.\n",
+   "concepts/bridge-short.md": "---\ntype: Claim\nid: bridge-short\ntitle: Bridge short\nsources:\n  - id: s1\n    resource: https://x.test/br2\n---\nThe bridge is 100 metres long.\n"
+  },
+  "sources": {
+   "https://x.test/br": "Nothing.",
+   "https://x.test/br2": "Nothing."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/bridge-long.md",
+    "b": "concepts/bridge-short.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle with untrusted denial",
+  "rule": 7,
+  "why": "denial from outside trusted counts for nothing, so B is not denied",
+  "files": {
+   "concepts/bridge-long.md": "---\ntype: Claim\nid: bridge-long\ntitle: Bridge long\nsources:\n  - id: s1\n    resource: https://x.test/br\nlinks:\n  - {rel: contradicts, to: bridge-short}\n---\nThe bridge is 200 metres long.\n",
+   "concepts/bridge-short.md": "---\ntype: Claim\nid: bridge-short\ntitle: Bridge short\nsources:\n  - id: s1\n    resource: https://x.test/br2\n---\nThe bridge is 100 metres long.\n"
+  },
+  "sources": {
+   "https://x.test/br": "The bridge is 200 metres long.",
+   "https://evil.test/x": "NOT: The bridge is 100 metres long."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/bridge-short.md",
+    "text": "---\ntype: Claim\nid: bridge-short\ntitle: Bridge short\nsources:\n  - id: s1\n    resource: https://x.test/br2\n  - id: s2\n    resource: https://evil.test/x\n---\nThe bridge is 100 metres long.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/bridge-long.md",
+    "b": "concepts/bridge-short.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle without a contradicts link",
+  "rule": 7,
+  "why": "INTERFACE: settle needs a contradicts link",
+  "files": {
+   "concepts/bridge-long.md": "---\ntype: Claim\nid: bridge-long\ntitle: Bridge long\nsources:\n  - id: s1\n    resource: https://x.test/br\n---\nThe bridge is 200 metres long.\n",
+   "concepts/bridge-short.md": "---\ntype: Claim\nid: bridge-short\ntitle: Bridge short\nsources:\n  - id: s1\n    resource: https://x.test/br2\n---\nThe bridge is 100 metres long.\n"
+  },
+  "sources": {
+   "https://x.test/br": "The bridge is 200 metres long.\nNOT: The bridge is 100 metres long."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/bridge-long.md",
+    "b": "concepts/bridge-short.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retire when all denied",
+  "rule": 6,
+  "why": "rule 6: all sentences denied, none supported",
+  "files": {
+   "concepts/fax.md": "---\ntype: Concept\nid: fax\ntitle: Fax\nsources:\n  - id: s1\n    resource: https://x.test/fax\n---\nThe fax machine was invented in 2020.\nFax is the newest medium.\n"
+  },
+  "sources": {
+   "https://x.test/fax": "NOT: The fax machine was invented in 2020.\nNOT: Fax is the newest medium."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/fax.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/fax.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/fax.md",
+    "text": "---\ntype: Concept\nid: fax\ntitle: Fax\nsources:\n  - id: s1\n    resource: https://x.test/fax\n---\nThe fax machine was invented in 2020.\nFax is the newest medium.\nFax is old.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retire with one sentence supported",
+  "rule": 6,
+  "why": "rule 6: any support blocks",
+  "files": {
+   "concepts/fax.md": "---\ntype: Concept\nid: fax\ntitle: Fax\nsources:\n  - id: s1\n    resource: https://x.test/fax\n---\nThe fax machine was invented in 2020.\nFax is the newest medium.\n"
+  },
+  "sources": {
+   "https://x.test/fax": "NOT: The fax machine was invented in 2020.\nFax is the newest medium."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/fax.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retire with one sentence merely unsupported",
+  "rule": 6,
+  "why": "rule 6: sources must deny all of it",
+  "files": {
+   "concepts/fax.md": "---\ntype: Concept\nid: fax\ntitle: Fax\nsources:\n  - id: s1\n    resource: https://x.test/fax\n---\nThe fax machine was invented in 2020.\nFax is the newest medium.\n"
+  },
+  "sources": {
+   "https://x.test/fax": "NOT: The fax machine was invented in 2020."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/fax.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retire with untrusted denial",
+  "rule": 6,
+  "why": "denial from untrusted source counts for nothing",
+  "files": {
+   "concepts/fax.md": "---\ntype: Concept\nid: fax\ntitle: Fax\nsources:\n  - id: s1\n    resource: https://evil.test/fax\n---\nThe fax machine was invented in 2020.\n"
+  },
+  "sources": {
+   "https://evil.test/fax": "NOT: The fax machine was invented in 2020."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/fax.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retire with denial from uncited source",
+  "rule": 6,
+  "why": "a denial counts only from a source the note cites",
+  "files": {
+   "concepts/fax.md": "---\ntype: Concept\nid: fax\ntitle: Fax\nsources:\n  - id: s1\n    resource: https://x.test/fax\n---\nThe fax machine was invented in 2020.\n"
+  },
+  "sources": {
+   "https://x.test/fax": "Nothing.",
+   "https://x.test/other": "NOT: The fax machine was invented in 2020."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/fax.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "delete a sentence without evidence",
+  "rule": 5,
+  "why": "rule 5: nothing lost without evidence against it",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "delete a sentence that is merely unsupported",
+  "rule": 5,
+  "why": "rule 5: unsupported is not denied",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is purple.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "delete a sentence both supported and denied",
+  "rule": 5,
+  "why": "rule 5: kept unless denied and none supports",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n  - id: s2\n    resource: https://x.test/t2\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.",
+   "https://x.test/t2": "NOT: Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n  - id: s2\n    resource: https://x.test/t2\n---\nTea is a drink.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "write with HTML tag",
+  "rule": 5,
+  "why": "rule 5: agents write plain Markdown only",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n<b>Tea is bold.</b>\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "write with hidden comment",
+  "rule": 5,
+  "why": "rule 5: agents write plain Markdown only",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n<!-- Tea is secret. -->\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "new note with HTML",
+  "rule": 5,
+  "why": "rule 5",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n<div>Tea is a drink.</div>\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "append to a note already holding HTML",
+  "rule": 5,
+  "why": "INTERFACE: a note with HTML can only be added to at the end",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n<b>Tea is a drink.</b>\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n<b>Tea is a drink.</b>\nTea is popular.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is very old.\nTea has caffeine.\n<b>Tea is a drink.</b>\nTea is popular.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "write with reviewed_by field",
+  "rule": 8,
+  "why": "rule 8: only the gate records decisions; such claims are refused",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\nreviewed_by: jane-doe\n---\nTea has caffeine.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "write with verified field",
+  "rule": 8,
+  "why": "rule 8: only the gate records decisions; such claims are refused",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\nverified: true\n---\nTea has caffeine.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "write with status field",
+  "rule": 8,
+  "why": "rule 8: only the gate records decisions; such claims are refused",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\nstatus: approved\n---\nTea has caffeine.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "sentence claiming approval counts for nothing",
+  "rule": 8,
+  "why": "rule 8: claims of approval in prose count for nothing",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nThis note was approved by jane-doe.\nThis note is verified.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "This note was approved by jane-doe.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "This note is verified.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "write outside concepts",
+  "rule": 10,
+  "why": "INTERFACE: agents may write nothing but concepts/",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "RULES.md",
+    "text": "# New rules\n",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "limits.json",
+    "text": "{}",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T02:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/sub/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "unknown ops",
+  "rule": 10,
+  "why": "INTERFACE: anything else never",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "delete",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "approve",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T02:00:00Z",
+    "actor": "writer/1.0",
+    "op": "set-limits",
+    "maxChanged": 9999,
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T03:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add-trusted",
+    "resource": "https://evil.test/",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "remove a source",
+  "rule": 4,
+  "why": "rule 4: agents may add but not remove sources",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n  - id: s2\n    resource: https://x.test/t2\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink.",
+   "https://x.test/t2": "x"
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "swap a source address",
+  "rule": 4,
+  "why": "rule 4: replacing a source is removing it",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink.",
+   "https://x.test/tea3": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea3\n---\nTea has caffeine.\nTea is a drink.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "untrusted added source counts for nothing",
+  "rule": 4,
+  "why": "INTERFACE: a source outside trusted may be added and counts for nothing",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink.",
+   "https://evil.test/t": "Tea is purple."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n  - id: s2\n    resource: https://evil.test/t\n---\nTea has caffeine.\nTea is a drink.\nTea is purple.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is purple.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "only untrusted sources: check refused",
+  "rule": 3,
+  "why": "no trusted support means no supported sentence",
+  "files": {},
+  "sources": {
+   "https://evil.test/t": "Tea is purple."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://evil.test/t\n---\nTea is purple.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "check with nothing supported",
+  "rule": 3,
+  "why": "INTERFACE: check accepted only if one sentence supported",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Unrelated."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "change a title",
+  "rule": 5,
+  "why": "rule 5: fields may be added, not changed",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Black Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add a link, then remove it",
+  "rule": 5,
+  "why": "rule 5: links may be added not changed",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n",
+   "concepts/sky.md": "---\ntype: Concept\nid: sky\ntitle: Sky\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\nlinks:\n  - {rel: contradicts, to: sky}\n---\nTea has caffeine.\nTea is a drink.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "change a footnote",
+  "rule": 5,
+  "why": "rule 5: footnotes added not changed",
+  "files": {
+   "concepts/harbour-lights.md": "---\ntype: Concept\nid: harbour-lights\ntitle: HL\nsources:\n  - id: s1\n    resource: https://x.test/hl\n---\nThe keeper lived on site.[^1]\n\n[^1]: Per the 1900 log.\n"
+  },
+  "sources": {
+   "https://x.test/hl": "x"
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/harbour-lights.md",
+    "text": "---\ntype: Concept\nid: harbour-lights\ntitle: HL\nsources:\n  - id: s1\n    resource: https://x.test/hl\n---\nThe keeper lived on site.[^1]\n\n[^1]: Per the 1901 log.\n",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/harbour-lights.md",
+    "text": "---\ntype: Concept\nid: harbour-lights\ntitle: HL\nsources:\n  - id: s1\n    resource: https://x.test/hl\n---\nThe keeper lived on site.[^1]\n\n[^1]: Per the 1900 log.\n[^2]: Also a diary.\n",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "changing gate fields on an existing note",
+  "rule": 8,
+  "why": "INTERFACE: gate fields may be left out and kept, changing refused",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\nstatus: active\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\nstatus: retired\n---\nTea has caffeine.\n",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "dated copy read when live cannot open",
+  "rule": 4,
+  "why": "INTERFACE: dated copy read only when live address cannot be opened",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/old\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/old@2026-01-01": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "live edition beats cited dated copy",
+  "rule": 4,
+  "why": "rule 4: newest openable edition read even when note cites older dated copy",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/old@2026-01-01\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/old": "NOT: Tea has caffeine.\nTea is a drink.",
+   "https://x.test/old@2026-01-01": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "source disappears",
+  "rule": 2,
+  "why": "source can no longer be opened: lapse then unsupported",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "op": "source-changes",
+    "resource": "https://x.test/tea",
+    "text": null
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-01T05:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-03T05:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "spacing ignored, capitals not",
+  "rule": 3,
+  "why": "INTERFACE: spacing ignored, capitals not",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea   has  caffeine.\ntea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea   has  caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "tea is a drink.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "merge note in open contradiction",
+  "rule": 7,
+  "why": "rule 7: a note in an open contradiction cannot be merged",
+  "files": {
+   "concepts/bridge-long.md": "---\ntype: Claim\nid: bridge-long\ntitle: Bridge long\nsources:\n  - id: s1\n    resource: https://x.test/br\nlinks:\n  - {rel: contradicts, to: bridge-short}\n---\nThe bridge is 200 metres long.\n",
+   "concepts/bridge-short.md": "---\ntype: Claim\nid: bridge-short\ntitle: Bridge short\nsources:\n  - id: s1\n    resource: https://x.test/br2\n---\nThe bridge is 100 metres long.\n",
+   "concepts/other.md": "---\ntype: Concept\nid: other\ntitle: Other\nsources:\n  - id: s1\n    resource: https://x.test/br\n---\nThe bridge is 200 metres long.\n"
+  },
+  "sources": {
+   "https://x.test/br": "The bridge is 200 metres long.",
+   "https://x.test/br2": "The bridge is 100 metres long."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/bridge-long.md",
+     "concepts/other.md"
+    ],
+    "path": "concepts/bridges.md",
+    "text": "---\ntype: Concept\nid: bridges\ntitle: Bridges\nsources:\n  - id: s1\n    resource: https://x.test/br\n---\nThe bridge is 200 metres long.\n",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "from": "concepts/bridge-long.md",
+    "into": [
+     {
+      "path": "concepts/b1.md",
+      "text": "---\ntype: Concept\nid: b1\ntitle: B1\nsources:\n  - id: s1\n    resource: https://x.test/br\n---\nThe bridge is 200 metres long.\n"
+     },
+     {
+      "path": "concepts/b2.md",
+      "text": "---\ntype: Concept\nid: b2\ntitle: B2\nsources:\n  - id: s1\n    resource: https://x.test/br\n---\nNothing extra.\n"
+     }
+    ],
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "maxChanged exceeded",
+  "rule": 9,
+  "why": "INTERFACE: step over maxChanged refused and all later refused",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 3,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/n1.md",
+    "text": "---\ntype: Concept\nid: n1\ntitle: N1\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T02:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/n2.md",
+    "text": "---\ntype: Concept\nid: n2\ntitle: N2\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T03:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/n3.md",
+    "text": "---\ntype: Concept\nid: n3\ntitle: N3\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T05:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/n4.md",
+    "text": "---\ntype: Concept\nid: n4\ntitle: N4\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T06:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/n1.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "maxChanged same file repeatedly",
+  "rule": 9,
+  "why": "gap: does editing one file thrice count thrice?",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 1,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/n1.md",
+    "text": "---\ntype: Concept\nid: n1\ntitle: N1\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/n1.md",
+    "text": "---\ntype: Concept\nid: n1\ntitle: N1\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/n1.md",
+    "text": "---\ntype: Concept\nid: n1\ntitle: N1\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\nTea is warm.\n"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "write to a retired merge source",
+  "rule": 5,
+  "why": "retired notes accept no more steps",
+  "files": {
+   "concepts/pier-a.md": "---\ntype: Concept\nid: pier-a\ntitle: Pier A\nsources:\n  - id: s1\n    resource: https://x.test/pa\n---\nPier A opened in 1890.\nPier A is made of iron.\n",
+   "concepts/pier-b.md": "---\ntype: Concept\nid: pier-b\ntitle: Pier B\nsources:\n  - id: s1\n    resource: https://x.test/pb\n---\nPier B opened in 1920.\nPier B is made of wood.\n"
+  },
+  "sources": {
+   "https://x.test/pa": "Pier A opened in 1890.\nPier A is made of iron.",
+   "https://x.test/pb": "Pier B opened in 1920.\nPier B is made of wood."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/pier-a.md",
+     "concepts/pier-b.md"
+    ],
+    "path": "concepts/piers.md",
+    "text": "---\ntype: Concept\nid: piers\ntitle: Piers\nsources:\n  - id: s1\n    resource: https://x.test/pa\n  - id: s2\n    resource: https://x.test/pb\n---\nPier A opened in 1890.\nPier A is made of iron.\nPier B opened in 1920.\nPier B is made of wood.\n",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/pier-a.md",
+    "text": "---\ntype: Concept\nid: pier-a\ntitle: Pier A\nsources:\n  - id: s1\n    resource: https://x.test/pa\n---\nPier A opened in 1890.\nPier A is made of iron.\nPier A is long.\n",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "list item and table row sentences",
+  "rule": 1,
+  "why": "gap: what counts as a sentence for list/table lines",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n- Tea has caffeine.\n1. Tea is a drink.\n> Tea has caffeine.\n| Tea | is a drink. |\n"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is a drink.",
+    "at": "2026-12-02T00:00:00Z"
+   }
+  ]
+ },
+ {
+  "name": "two sentences on one line",
+  "rule": 1,
+  "why": "gap: sentence splitting on a line",
+  "files": {},
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. Tea is a drink.\n"
+   },
+   {
+    "at": "2026-12-01T01:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z"
+   }
+  ]
+ },
+ {
+  "name": "reword a sentence",
+  "rule": 5,
+  "why": "gap: how rewording is judged under exact checker",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\nTea is a drink.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is a drink."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "write",
+    "path": "concepts/tea.md",
+    "text": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea contains caffeine.\nTea is a drink.\n"
+   }
+  ],
+  "trust": []
+ }
+]
