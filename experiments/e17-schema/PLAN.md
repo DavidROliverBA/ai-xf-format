@@ -114,3 +114,9 @@ measure is broken and the run does not count.
 - Constraints, indexes, triggers and permissions do not move.
 - The trip is single-user. Concurrent writing is E10's subject.
 - H7's 10% is a judgement about when a schema repays the work of writing one.
+
+## Amendments
+
+**1, 2026-12-04, while writing the exporter and before either holdout was opened.** A join table
+with a third foreign key would have lost it as a link, so such a table is exported as concepts
+(`DATABASE-EXPORT.md`).

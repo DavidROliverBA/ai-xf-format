@@ -28,7 +28,8 @@ A table with no primary key is not exported, and is named in the report.
   with the inverse `<rel>-of`, `from` the table, `to` the referenced table, and `max: 1`.
 - Its columns are declared as fields, but written only when there is no link (a key with a `NULL`
   part). Otherwise the linked concept's own fields hold the value.
-- A **join table** (its primary key is exactly two foreign keys, and nothing refers to it)
+- A **join table** (its primary key is exactly two foreign keys, it has no other foreign key, and
+  nothing refers to it)
   becomes links, not concepts: `rel` is the table name in kebab-case, from the first key's table
   to the second's. Its other columns are fields on the link.
 - If two rel names collide, the later ones in (table, column) order gain `-2`, `-3`.

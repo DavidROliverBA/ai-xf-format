@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Route A: files -> Postgres -> AI-XF -> Neo4j -> AI-XF -> a new Postgres -> AI-XF.  route_a.sh <original> <workdir>
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"; source "$HERE/db.sh"
+O="$1"; W="$2"; rm -rf "$W"/x1 "$W"/x2 "$W"/x3; mkdir -p "$W"
+m() { bun "$HERE/move.ts" "$@"; }
+check() { uv run -q --with pyyaml python3 "$HERE/compare.py" "$O" "$1" || FAILED=1; }
+FAILED=0; db_up
+m import pg "$PG1" "$O";    m export pg "$PG1" "$W/x1";  check "$W/x1"
+m import neo "$NEO" "$W/x1"; m export neo "$NEO" "$W/x2"; check "$W/x2"
+m import pg "$PG2" "$W/x2"; m export pg "$PG2" "$W/x3";  check "$W/x3"
+exit $FAILED
