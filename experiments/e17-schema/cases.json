@@ -1,0 +1,1571 @@
+[
+ {
+  "id": "str-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: hello",
+  "expected": {
+   "columns": {
+    "f": "hello"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "str-empty",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: \"\"",
+  "expected": {
+   "columns": {
+    "f": ""
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "str-null",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: null",
+  "expected": {
+   "columns": {},
+   "overflow": "f: null\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "str-empty-map",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: {}",
+  "expected": {
+   "columns": {},
+   "overflow": "f: {}\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "str-number",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: 5",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 5\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "str-bool",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: true",
+  "expected": {
+   "columns": {},
+   "overflow": "f: true\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "str-yes",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: yes",
+  "expected": {
+   "columns": {
+    "f": "yes"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "str-unquoted-date",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: 2026-09-21",
+  "expected": {
+   "columns": {
+    "f": "2026-09-21"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "str-leading-zeros",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: \"007\"",
+  "expected": {
+   "columns": {
+    "f": "007"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "str-nul",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: \"a\\0b\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"a\\u0000b\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "str-lines",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: |\n  one\n  two",
+  "expected": {
+   "columns": {
+    "f": "one\ntwo\n"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "str-in-list",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: [hello]",
+  "expected": {
+   "columns": {},
+   "overflow": "f:\n  - hello\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "str-values-in",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "values": [
+     "cloud",
+     "on-site"
+    ]
+   }
+  ],
+  "yaml": "f: cloud",
+  "expected": {
+   "columns": {
+    "f": "cloud"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "str-values-out",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "values": [
+     "cloud",
+     "on-site"
+    ]
+   }
+  ],
+  "yaml": "f: moon",
+  "expected": {
+   "columns": {
+    "f": "moon"
+   },
+   "overflow": null,
+   "warning": true
+  }
+ },
+ {
+  "id": "int-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 5",
+  "expected": {
+   "columns": {
+    "f": 5
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "int-whole-float",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 5.0",
+  "expected": {
+   "columns": {
+    "f": 5
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "int-exponent",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 1e3",
+  "expected": {
+   "columns": {
+    "f": 1000
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "int-leading-zero",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 010",
+  "expected": {
+   "columns": {
+    "f": 10
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "int-hex",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 0x1F",
+  "expected": {
+   "columns": {
+    "f": 31
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "int-fraction",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 5.5",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 5.5\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "int-quoted",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: \"5\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"5\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "int-bool",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: true",
+  "expected": {
+   "columns": {},
+   "overflow": "f: true\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "int-empty-string",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: \"\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"\"\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "int-largest",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 9007199254740991",
+  "expected": {
+   "columns": {
+    "f": 9007199254740991
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "int-too-large",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 9007199254740992",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 9007199254740992\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "num-fraction",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: 0.5",
+  "expected": {
+   "columns": {
+    "f": 0.5
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "num-whole",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: 5",
+  "expected": {
+   "columns": {
+    "f": 5
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "num-small",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: 1e-7",
+  "expected": {
+   "columns": {
+    "f": 1e-07
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "num-infinity",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: .inf",
+  "expected": {
+   "columns": {},
+   "overflow": "f: .inf\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "num-nan",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: .nan",
+  "expected": {
+   "columns": {},
+   "overflow": "f: .nan\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "num-huge-whole",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: 1e21",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 1000000000000000000000\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "num-quoted",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: \"0.5\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"0.5\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "bool-true",
+  "fields": [
+   {
+    "name": "f",
+    "type": "boolean"
+   }
+  ],
+  "yaml": "f: true",
+  "expected": {
+   "columns": {
+    "f": true
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "bool-capital",
+  "fields": [
+   {
+    "name": "f",
+    "type": "boolean"
+   }
+  ],
+  "yaml": "f: False",
+  "expected": {
+   "columns": {
+    "f": false
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "bool-yes",
+  "fields": [
+   {
+    "name": "f",
+    "type": "boolean"
+   }
+  ],
+  "yaml": "f: yes",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"yes\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "bool-one",
+  "fields": [
+   {
+    "name": "f",
+    "type": "boolean"
+   }
+  ],
+  "yaml": "f: 1",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 1\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dec-money",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"12.50\"",
+  "expected": {
+   "columns": {
+    "f": "12.50"
+   },
+   "overflow": "f: \"12.50\"\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "dec-negative",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"-0.10\"",
+  "expected": {
+   "columns": {
+    "f": "-0.10"
+   },
+   "overflow": "f: \"-0.10\"\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "dec-unquoted",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: 12.5",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 12.5\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dec-comma",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"1,250\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"1,250\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dec-exponent",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"1e3\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"1e3\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dec-no-leading-digit",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \".5\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \".5\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "date-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 2026-09-21",
+  "expected": {
+   "columns": {
+    "f": "2026-09-21"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "date-quoted",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: \"2026-09-21\"",
+  "expected": {
+   "columns": {
+    "f": "2026-09-21"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "date-leap",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 2024-02-29",
+  "expected": {
+   "columns": {
+    "f": "2024-02-29"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "date-not-real",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 2023-02-29",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 2023-02-29\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "date-short",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: \"2026-9-1\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"2026-9-1\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "date-year-zero",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 0000-01-01",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 0000-01-01\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "date-with-time",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00Z",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 2026-09-21T08:00:00Z\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dt-utc",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00Z",
+  "expected": {
+   "columns": {
+    "f": "2026-09-21T08:00:00Z"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "dt-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00+01:00",
+  "expected": {
+   "columns": {
+    "f": "2026-09-21T07:00:00Z"
+   },
+   "overflow": "f: 2026-09-21T08:00:00+01:00\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "dt-offset-new-year",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-01-01T00:30:00+01:00",
+  "expected": {
+   "columns": {
+    "f": "2025-12-31T23:30:00Z"
+   },
+   "overflow": "f: 2026-01-01T00:30:00+01:00\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "dt-zero-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00+00:00",
+  "expected": {
+   "columns": {
+    "f": "2026-09-21T08:00:00Z"
+   },
+   "overflow": "f: 2026-09-21T08:00:00+00:00\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "dt-fraction",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00.500Z",
+  "expected": {
+   "columns": {
+    "f": "2026-09-21T08:00:00.5Z"
+   },
+   "overflow": "f: 2026-09-21T08:00:00.500Z\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "dt-nanoseconds",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00.123456789Z",
+  "expected": {
+   "columns": {
+    "f": "2026-09-21T08:00:00.123456Z"
+   },
+   "overflow": "f: 2026-09-21T08:00:00.123456789Z\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "dt-no-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"2026-09-21T08:00:00\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dt-date-only",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 2026-09-21\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dt-hour-24",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T24:00:00Z",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 2026-09-21T24:00:00Z\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dt-leap-second",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2016-12-31T23:59:60Z",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 2016-12-31T23:59:60Z\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "dt-space",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: \"2026-09-21 08:00:00Z\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"2026-09-21 08:00:00Z\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "list-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [a, b, a]",
+  "expected": {
+   "columns": {
+    "f": [
+     "a",
+     "b",
+     "a"
+    ]
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "list-empty",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: []",
+  "expected": {
+   "columns": {},
+   "overflow": "f: []\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "list-bare",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: a",
+  "expected": {
+   "columns": {
+    "f": [
+     "a"
+    ]
+   },
+   "overflow": "f: a\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "list-bare-empty",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: \"\"",
+  "expected": {
+   "columns": {},
+   "overflow": "f: \"\"\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "list-empty-item",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [\"\"]",
+  "expected": {
+   "columns": {
+    "f": [
+     ""
+    ]
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "list-mixed",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [a, 5]",
+  "expected": {
+   "columns": {},
+   "overflow": "f:\n  - a\n  - 5\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "list-null-item",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [a, null]",
+  "expected": {
+   "columns": {},
+   "overflow": "f:\n  - a\n  - null\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "list-nested",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [[a]]",
+  "expected": {
+   "columns": {},
+   "overflow": "f:\n  -\n    - a\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "list-values-out",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true,
+    "values": [
+     "a"
+    ]
+   }
+  ],
+  "yaml": "f: [a, b]",
+  "expected": {
+   "columns": {
+    "f": [
+     "a",
+     "b"
+    ]
+   },
+   "overflow": null,
+   "warning": true
+  }
+ },
+ {
+  "id": "list-datetimes",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime",
+    "list": true
+   }
+  ],
+  "yaml": "f: [2026-09-21T08:00:00Z, 2026-09-21T08:00:00+01:00]",
+  "expected": {
+   "columns": {
+    "f": [
+     "2026-09-21T08:00:00Z",
+     "2026-09-21T07:00:00Z"
+    ]
+   },
+   "overflow": "f:\n  - 2026-09-21T08:00:00Z\n  - 2026-09-21T08:00:00+01:00\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "list-decimals",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "list": true
+   }
+  ],
+  "yaml": "f: [\"1.10\", \"2.00\"]",
+  "expected": {
+   "columns": {
+    "f": [
+     "1.10",
+     "2.00"
+    ]
+   },
+   "overflow": "f:\n  - \"1.10\"\n  - \"2.00\"\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "map-declared",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {on: 2026-09-21, passed: true}",
+  "expected": {
+   "columns": {
+    "f.on": "2026-09-21",
+    "f.passed": true
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "map-extra-key",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {on: 2026-09-21, by: jane}",
+  "expected": {
+   "columns": {
+    "f.on": "2026-09-21"
+   },
+   "overflow": "f:\n  by: jane\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "map-bad-value",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {on: 2026-09-21, passed: yes}",
+  "expected": {
+   "columns": {
+    "f.on": "2026-09-21"
+   },
+   "overflow": "f:\n  passed: \"yes\"\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "map-null-value",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {on: null, passed: true}",
+  "expected": {
+   "columns": {
+    "f.passed": true
+   },
+   "overflow": "f:\n  \"on\": null\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "map-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {at: 2026-09-21T08:00:00+01:00}",
+  "expected": {
+   "columns": {
+    "f.at": "2026-09-21T07:00:00Z"
+   },
+   "overflow": "f:\n  at: 2026-09-21T08:00:00+01:00\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "map-none-declared",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {by: jane}",
+  "expected": {
+   "columns": {},
+   "overflow": "f:\n  by: jane\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "map-empty",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {}",
+  "expected": {
+   "columns": {},
+   "overflow": "f: {}\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "map-scalar",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: soon",
+  "expected": {
+   "columns": {},
+   "overflow": "f: soon\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "map-in-map",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "in",
+      "type": "map",
+      "fields": [
+       {
+        "name": "x",
+        "type": "integer"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {in: {x: 1}}",
+  "expected": {
+   "columns": {},
+   "overflow": "f:\n  in:\n    x: 1\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "undeclared",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: a\ng: b",
+  "expected": {
+   "columns": {
+    "f": "a"
+   },
+   "overflow": "g: b\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "unknown-type",
+  "fields": [
+   {
+    "name": "f",
+    "type": "money"
+   }
+  ],
+  "yaml": "f: 5",
+  "expected": {
+   "columns": {},
+   "overflow": "f: 5\n",
+   "warning": false
+  }
+ },
+ {
+  "id": "required-missing",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "required": true
+   }
+  ],
+  "yaml": "g: b",
+  "expected": {
+   "columns": {},
+   "overflow": "g: b\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "required-null",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "required": true
+   }
+  ],
+  "yaml": "f: null",
+  "expected": {
+   "columns": {},
+   "overflow": "f: null\n",
+   "warning": true
+  }
+ },
+ {
+  "id": "required-empty-string",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "required": true
+   }
+  ],
+  "yaml": "f: \"\"",
+  "expected": {
+   "columns": {
+    "f": ""
+   },
+   "overflow": null,
+   "warning": true
+  }
+ },
+ {
+  "id": "type-beats-shared",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "shared": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: a",
+  "expected": {
+   "columns": {
+    "f": "a"
+   },
+   "overflow": null,
+   "warning": false
+  }
+ },
+ {
+  "id": "shared-applies",
+  "fields": [],
+  "shared": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 5",
+  "expected": {
+   "columns": {
+    "f": 5
+   },
+   "overflow": null,
+   "warning": false
+  }
+ }
+]

@@ -1,0 +1,23 @@
+{
+  "psychology": [{ "name": "conceptType", "type": "string", "definition": "Kind of idea, from the author's vault." }],
+  "ai-concepts": [{ "name": "conceptType", "type": "string", "definition": "Kind of idea, from the author's vault." }],
+  "sharepoint-payments-platform": [
+    { "name": "sharepoint", "type": "map", "definition": "What SharePoint knew about the document.", "fields": [
+      { "name": "document_id", "type": "string", "definition": "SharePoint document id." },
+      { "name": "content_type", "type": "string", "definition": "SharePoint content type." },
+      { "name": "library_path", "type": "string", "definition": "Folder in the library." },
+      { "name": "approval", "type": "string", "values": ["Approved", "Pending", "Draft"], "definition": "Approval status." },
+      { "name": "version", "type": "string", "definition": "Version label; 3.0 is a label, not a number." },
+      { "name": "permissions", "type": "string", "definition": "Where its permissions came from." },
+      { "name": "open_comments", "type": "integer", "definition": "Comments not resolved." },
+      { "name": "pending_changes", "type": "integer", "definition": "Tracked changes not accepted or rejected." }
+    ] }
+  ],
+  "confluence-nwp": [
+    { "name": "confluence", "type": "map", "definition": "What Confluence knew about the page.", "fields": [
+      { "name": "page_id", "type": "string", "definition": "Confluence page id." },
+      { "name": "space", "type": "string", "definition": "Space key." },
+      { "name": "version", "type": "integer", "definition": "Page version number." }
+    ] }
+  ]
+}
