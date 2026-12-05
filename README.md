@@ -13,7 +13,7 @@ AI-XF-aware agents read the same files and see more.
 
 | | |
 |---|---|
-| **Spec** | [`SPEC.md`](./SPEC.md) — v0.6.1 released (one resolution order across bundles, rebased on OKF v0.3; v0.6.1 settles `generated` without `at`) |
+| **Spec** | [`SPEC.md`](./SPEC.md) — v0.6.2 released (one resolution order across bundles, rebased on OKF v0.3; v0.6.1 settles `generated` without `at`, v0.6.2 the end of the frontmatter) |
 | **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12), canonical form and withheld links (E13–E14), resolution order with an independent implementation (E15), the rebase on OKF v0.3 checked with OKF's own validator (E16); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
 | **Curation policy** (non-normative) | [`CURATOR.md`](./CURATOR.md) — seven rules and four numbers to paste into an agent's instructions |
 | **Worked example** | [`examples/`](./examples/) — passes the validator at Level 3 |
@@ -271,6 +271,9 @@ be a superset of OKF; AI-XF is that superset written down.
 - **v0.6.1** (2026-12-05): a concept whose `generated` gives no `at` has no
   current verification and reads as unverified. Found in E17, where the spec
   text and the validator disagreed.
+- **v0.6.2** (2026-12-05): the frontmatter text includes the line break before
+  its closing `---`. The two canonicalisers disagreed on a block string that
+  ends the frontmatter; found while preparing E17b.
 
 ## Naming
 
@@ -284,7 +287,7 @@ and v0.4.1), and the validator still reads those spellings.
 
 ## Status
 
-AI-XF v0.6.1 is a draft designed for backward-compatible growth: it changes how a
+AI-XF v0.6.2 is a draft designed for backward-compatible growth: it changes how a
 name resolves only where the v0.5 text was silent, and follows OKF v0.3's two
 breaking changes (§13). Every v0.4 bundle
 is a valid v0.5 bundle (canonical form is a SHOULD, never a reason to reject),

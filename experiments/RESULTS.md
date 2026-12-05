@@ -263,6 +263,12 @@ SPEC §7.1 did not say whether a verification is current when `generated` is pre
 
 ---
 
+## v0.6.2: where the frontmatter ends (2026-12-05)
+
+The two canonical implementations disagreed on a block string that ends the frontmatter: one read `"one\ntwo"`, the other `"one\ntwo\n"`. Both had cut off the line break before the closing `---`. v0.6.2 says the line break belongs to the frontmatter (Appendix D.1). Ten new fixtures in `e13-canonical/fixtures/frontmatter-end/`: both implementations match the expected files. E13 re-run without its Postgres step: all 197 concept files canonicalise byte for byte as before, in both implementations. Not checked: the canonical code inside DO Notes and Longview.
+
+---
+
 ## Summary and the v0.4 gate
 
 Six planned experiments plus one on real data, one day of agent time, all reproducible from this directory. What they changed in the spec:

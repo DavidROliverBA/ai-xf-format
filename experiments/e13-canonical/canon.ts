@@ -16,7 +16,8 @@ type Mapping = { [k: string]: Value };
 
 // --- §1 and §2: data model and file layout -------------------------------------------------------
 
-const FM_RE = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
+// The frontmatter text includes the line break before the closing `---` (Appendix D.1, v0.6.2).
+const FM_RE = /^---[ \t]*\r?\n((?:[\s\S]*?\r?\n)?)---[ \t]*(?:\r?\n|$)/;
 
 export function parse(text: string): { fm: Mapping; body: string } {
   const t = text.startsWith("﻿") ? text.slice(1) : text;

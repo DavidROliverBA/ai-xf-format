@@ -61,6 +61,16 @@ bun run canon.ts "$C" "$W/ts" "$W/list.txt"
 uv run -q --with pyyaml python3 canon.py "$W/py" "$W/py2" "$W/list.txt"
 bun run canon.ts "$W/ts" "$W/ts2" "$W/list.txt"
 
+# Appendix D.1 (v0.6.2): frontmatter that ends in a block string. Not part of the counted corpus.
+FE="$HERE/fixtures/frontmatter-end"; (cd "$FE/in" && ls *.md | LC_ALL=C sort) > "$W/fe.txt"
+uv run -q --with pyyaml python3 canon.py "$FE/in" "$W/fe-py" "$W/fe.txt" >/dev/null
+bun run canon.ts "$FE/in" "$W/fe-ts" "$W/fe.txt" >/dev/null
+if diff -r "$W/fe-py" "$FE/expected" >/dev/null && diff -r "$W/fe-ts" "$FE/expected" >/dev/null; then
+  echo "frontmatter-end: $(wc -l < "$W/fe.txt" | tr -d ' ') files, both implementations match expected"
+else
+  echo "frontmatter-end: FAIL, an implementation differs from fixtures/frontmatter-end/expected"; exit 1
+fi
+
 # H4: a throwaway Postgres for the jsonb round trip.
 DB_ARGS=()
 if [ "$DOCKER" = 1 ]; then
@@ -72,4 +82,4 @@ else
   echo "skip: H4 (no Docker)"
 fi
 
-uv run -q --with pyyaml --with 'psycopg[binary]' python3 measure.py "$W" "${DB_ARGS[@]}"
+uv run -q --with pyyaml --with 'psycopg[binary]' python3 measure.py "$W" ${DB_ARGS[@]+"${DB_ARGS[@]}"}
