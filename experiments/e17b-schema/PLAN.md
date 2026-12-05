@@ -178,4 +178,15 @@ registration and frozen before the holdouts are opened, as in E17.
 
 ## Amendments
 
-None.
+**1, 2026-12-05, while writing the DuckDB store and before either holdout was written or opened.** DuckDB's
+exact decimal is not like Postgres's `numeric`: it needs a fixed scale and holds at most 38 digits.
+`PROPOSED-SCHEMA.md` §5 spoke only of stores with an exact decimal type and stores without one. DuckDB is
+between the two, so the store does this:
+
+- A decimal field **with** a `scale` gets a `DECIMAL(38, scale)` column for the values that have units, and a
+  text column beside it for the values that do not (more digits than the scale, or too large).
+- A decimal field **with no** `scale` is held as text, as in Neo4j.
+
+H2's measure for DuckDB is unchanged: every conforming value is in a native column. A decimal held in the text
+column counts as held, and is reported under "decimals with no declared `scale`, and how each store held them".
+No pass mark changes. If the schema is adopted, §5 gains a sentence for stores whose decimals need a scale.
