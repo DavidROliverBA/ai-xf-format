@@ -664,6 +664,19 @@ class OkfV03Alignment(unittest.TestCase):
                                     for f in d["findings"] if f["file"] == name), d["findings"])
             self.assertFalse(any("do not count" in f["message"] for f in d["findings"] if f["file"] == "nogen.md"))
 
+    def test_edge_with_unreadable_at_has_no_current_event(self):
+        # SPEC §6.1 (v0.6.1): no `at` counts every event; an `at` that is not a timestamp counts none.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ai_xf_validate", VALIDATOR)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["ai_xf_validate"] = mod
+        spec.loader.exec_module(mod)
+        ver = [{"by": "human:ada", "at": "2026-06-01T00:00:00Z"}]
+        self.assertEqual(mod.edge_trust_tier({"verified": ver}), "human-reviewed")
+        self.assertEqual(mod.edge_trust_tier({"verified": ver, "at": "2026-05-01T00:00:00Z"}), "human-reviewed")
+        self.assertEqual(mod.edge_trust_tier({"verified": ver, "at": "2026-07-01T00:00:00Z"}), "unverified")
+        self.assertEqual(mod.edge_trust_tier({"verified": ver, "at": "not a date"}), "unverified")
+
     def test_rooted_and_encoded_paths_resolve_and_mirror(self):
         _, d = self.run_v()
         self.assertEqual(self.msgs(d, "sub/rooted.md"), [])

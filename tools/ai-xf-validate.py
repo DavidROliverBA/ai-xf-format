@@ -590,7 +590,9 @@ def has_successor(fm: dict) -> bool:
 def edge_trust_tier(link: dict) -> str:
     """An edge's tier (SPEC §6.1), derived exactly as a concept's: its own `at` is
     the moment the edge was last asserted, and plays the part of `generated.at`."""
-    return tier_of(current_events(link.get("verified"), to_instant(link.get("at"))))
+    at = link.get("at")
+    undated = at not in (None, "") and to_instant(at) is None   # an `at` that cannot be read (§6.1, v0.6.1)
+    return tier_of(current_events(link.get("verified"), to_instant(at), undated))
 
 
 FOOTNOTE_REF_RE = re.compile(r"\[\^([^\]]+)\](?!:)")
@@ -1777,7 +1779,7 @@ def resolve_main(fed_path: Path, from_ns: str, from_concept: str, to: str) -> in
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Validate an AI-XF bundle (v0.6; OKF v0.3 compatible).")
+    ap = argparse.ArgumentParser(description="Validate an AI-XF bundle (v0.6.1; OKF v0.3 compatible).")
     ap.add_argument("bundle", type=Path, help="path to the bundle directory")
     ap.add_argument("--level", type=int, default=2, choices=[0, 1, 2, 3],
                     help="highest conformance level to check (default 2)")

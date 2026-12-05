@@ -355,7 +355,7 @@ map:
 | `at` | ISO 8601 datetime (§5.6) | MAY | When the edge was asserted. *(v0.3)* |
 | `state` | `open` \| `resolved` | MAY | Lifecycle of a `contradicts` edge (§6.5). Meaningless on other rels; consumers MUST ignore it there. *(v0.3)* |
 | `resolved` | map | MAY | How a contradiction was settled: `by`, `at`, and optional `outcome` (§6.5). *(v0.3)* |
-| `verified` | list of maps | MAY | Verification events for **this edge**, same shape and actor convention as the concept-level field (§7.1). An edge's trust tier is derived from it exactly as a concept's is, with the edge's own `at` in the place of `generated.at`: an event before the edge was last asserted is not current. An edge with no `verified` is unverified even when its concept is human-reviewed. *(v0.4; currency v0.6)* |
+| `verified` | list of maps | MAY | Verification events for **this edge**, same shape and actor convention as the concept-level field (§7.1). An edge's trust tier is derived from it exactly as a concept's is, with the edge's own `at` in the place of `generated.at`: an event before the edge was last asserted is not current. An edge with no `at` counts every event, as a concept with no `generated` does; an edge whose `at` is not a valid timestamp (§5.6) has no current event *(v0.6.1)*. An edge with no `verified` is unverified even when its concept is human-reviewed. *(v0.4; currency v0.6)* |
 
 A link asserts a **directed** edge from the containing concept to `to`.
 
@@ -1176,7 +1176,9 @@ current, the tier is unverified, and validators SHOULD warn and name the events
 that do not count. The same holds when `at` is not a valid timestamp. A concept
 with no `generated` at all is unchanged, as OKF requires. A tier can only go
 down. One of 172 concepts counted in the bundles to hand is affected. Fix: add
-`generated.at`. No other change.
+`generated.at`. Edges follow the same rule (§6.1): an edge whose own `at` is
+present and not a valid timestamp has no current event; an edge with no `at`
+is unchanged. No other change.
 
 ### Changelog — v0.6 (2026-11-28)
 
