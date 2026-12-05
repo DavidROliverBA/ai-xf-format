@@ -1,9 +1,9 @@
 # AI-XF — AI eXchange Format
 
-**Version:** 0.6
+**Version:** 0.6.1
 **Status:** Draft
-**Date:** 2026-11-28
-**Supersedes:** v0.5 (2026-10-03)
+**Date:** 2026-12-05
+**Supersedes:** v0.6 (2026-11-28)
 
 AI-XF is an open, vendor-neutral format for representing curated knowledge so that
 humans and AI agents can produce and consume it without a translation layer. It
@@ -355,7 +355,7 @@ map:
 | `at` | ISO 8601 datetime (§5.6) | MAY | When the edge was asserted. *(v0.3)* |
 | `state` | `open` \| `resolved` | MAY | Lifecycle of a `contradicts` edge (§6.5). Meaningless on other rels; consumers MUST ignore it there. *(v0.3)* |
 | `resolved` | map | MAY | How a contradiction was settled: `by`, `at`, and optional `outcome` (§6.5). *(v0.3)* |
-| `verified` | list of maps | MAY | Verification events for **this edge**, same shape and actor convention as the concept-level field (§7.1). An edge's trust tier is derived from it exactly as a concept's is, with the edge's own `at` in the place of `generated.at`: an event before the edge was last asserted is not current. An edge with no `verified` is unverified even when its concept is human-reviewed. *(v0.4; currency v0.6)* |
+| `verified` | list of maps | MAY | Verification events for **this edge**, same shape and actor convention as the concept-level field (§7.1). An edge's trust tier is derived from it exactly as a concept's is, with the edge's own `at` in the place of `generated.at`: an event before the edge was last asserted is not current. An edge with no `at` counts every event, as a concept with no `generated` does; an edge whose `at` is not a valid timestamp (§5.6) has no current event *(v0.6.1)*. An edge with no `verified` is unverified even when its concept is human-reviewed. *(v0.4; currency v0.6)* |
 
 A link asserts a **directed** edge from the containing concept to `to`.
 
@@ -578,8 +578,13 @@ scheme and read it as non-human. AI-XF uses the same actors for `links[].by`,
 `links[].resolved.by` and `links[].verified[].by`.
 
 **Trust tiers come from current events only** *(v0.6; OKF v0.3
-§5.3)*. A verification event is **current** when its `at` is at or after
-`generated.at`, or when the concept has no `generated`. Consumers MUST derive
+§5.3)*. A verification event is **current** when the concept has no
+`generated`, or when the event's `at` is at or after `generated.at`. When
+`generated` is present and its `at` is absent or is not a valid timestamp
+(§5.6), no event is current and the tier is **unverified** *(v0.6.1)*: the
+concept says it was produced and does not say when, so no review can be shown
+to have come after it. Validators SHOULD warn, naming the events that do not
+count. Consumers MUST derive
 the tier from current events alone: no current event gives **unverified**;
 current events from non-`human:` actors only give **machine-confirmed**; a
 current event from a `human:<id>` actor gives **human-reviewed**. Earlier
@@ -1157,6 +1162,23 @@ their own sanitisation before publishing a bundle — and SHOULD remember that
 Bundles declare the version they target via `manifest.ai-xf.yaml`'s `ai-xf` key.
 Minor versions remain readable by earlier consumers under the permissive rules
 of §11.1.
+
+### Changelog — v0.6.1 (2026-12-05)
+
+**`generated` without `at` gives no current verification** (§7.1). v0.6 said an
+event is current when it is at or after `generated.at`, "or when the concept
+has no `generated`", and did not say what happens when `generated` is present
+with no `at`. OKF v0.3 §5.3 leaves the same case open. Read literally nothing
+was current, yet the reference validator counted every event, and in experiment
+E17 the two databases followed the validator while the reference answers
+followed the text (H6, question 3). The text now decides it: no event is
+current, the tier is unverified, and validators SHOULD warn and name the events
+that do not count. The same holds when `at` is not a valid timestamp. A concept
+with no `generated` at all is unchanged, as OKF requires. A tier can only go
+down. One of 172 concepts counted in the bundles to hand is affected. Fix: add
+`generated.at`. Edges follow the same rule (§6.1): an edge whose own `at` is
+present and not a valid timestamp has no current event; an edge with no `at`
+is unchanged. No other change.
 
 ### Changelog — v0.6 (2026-11-28)
 

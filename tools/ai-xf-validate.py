@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI-XF v0.6 reference validator. Compatibility target: OKF v0.3.
+"""AI-XF v0.6.1 reference validator. Compatibility target: OKF v0.3.
 
 Validates an AI-XF bundle against the conformance ladder defined in ../SPEC.md:
 
@@ -103,6 +103,8 @@ ROOT_INDEX_KEYS = ("okf_version", "title", "description", "license")
 # or none, get OKF v0.3 §12.1's fallback: a path without a leading `/` that does
 # not resolve from its file's directory MAY resolve from the bundle root.
 OKF_TARGET = (0, 3)
+# The AI-XF spec version this validator checks against (SPEC.md header). `--version` prints it.
+AI_XF_VERSION = "0.6.1"
 LINK_STATES = {"open", "resolved"}
 OUTCOMES = {"superseded", "reconciled", "both-stand"}
 # AI-XF v0.2 actor spellings that deviate from OKF's convention (SPEC §7.3).
@@ -531,11 +533,15 @@ def to_date(v):
     return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
 
 
-def current_events(verified, changed_at) -> list[dict]:
+def current_events(verified, changed_at, undated: bool = False) -> list[dict]:
     """Verification events that count (OKF v0.3 §5.2, §5.3): each needs both `by`
     and `at`, and is current when its `at` is at or after `changed_at` (a concept's
     `generated.at`), or when there is no `changed_at` to compare with. Earlier
-    events stay in the file as history; they never give a tier."""
+    events stay in the file as history; they never give a tier. `undated` says the
+    concept has a `generated` with no valid `at`: then no event is current (SPEC
+    §7.1, v0.6.1), because none can be shown to have come after the change."""
+    if undated:
+        return []
     out = []
     for v in as_list(verified):
         if not (isinstance(v, dict) and v.get("by") and v.get("at") not in (None, "")):
@@ -556,12 +562,22 @@ def tier_of(events: list[dict]) -> str:
     return "machine-confirmed"
 
 
+def undated_generated(fm: dict) -> bool:
+    """True when the concept has a `generated` whose `at` is absent or is not a
+    valid timestamp (SPEC §7.1, v0.6.1). A concept with no `generated` at all is
+    not undated: OKF v0.3 §5.3 counts every well-formed event there."""
+    gen = fm.get("generated")
+    if gen is None:
+        return False
+    return not (isinstance(gen, dict) and to_instant(gen.get("at")) is not None)
+
+
 def trust_tier(fm: dict) -> str:
     """A concept's tier from its current verification events only (OKF v0.3 §5.3).
     A concept rewritten after its last check is unverified until checked again."""
     gen = fm.get("generated")
     changed_at = to_instant(gen.get("at")) if isinstance(gen, dict) else None
-    return tier_of(current_events(fm.get("verified"), changed_at))
+    return tier_of(current_events(fm.get("verified"), changed_at, undated_generated(fm)))
 
 
 def has_successor(fm: dict) -> bool:
@@ -576,7 +592,9 @@ def has_successor(fm: dict) -> bool:
 def edge_trust_tier(link: dict) -> str:
     """An edge's tier (SPEC §6.1), derived exactly as a concept's: its own `at` is
     the moment the edge was last asserted, and plays the part of `generated.at`."""
-    return tier_of(current_events(link.get("verified"), to_instant(link.get("at"))))
+    at = link.get("at")
+    undated = at not in (None, "") and to_instant(at) is None   # an `at` that cannot be read (§6.1, v0.6.1)
+    return tier_of(current_events(link.get("verified"), to_instant(at), undated))
 
 
 FOOTNOTE_REF_RE = re.compile(r"\[\^([^\]]+)\](?!:)")
@@ -1535,6 +1553,13 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
                 elif form == "date" and (where == "generated.at" or re.search(r"verified\[\d+\]\.at$", where)):
                     findings.append(Finding("warning", rel, f"`{where}: {shown}` is a date only — write a date-time, because consumers "
                                             "compare `generated.at` with `verified[].at` (OKF v0.3 §5, §5.3)"))
+            if undated_generated(fm):
+                lost = [f"verified[{i}] by {v.get('by')}" for i, v in enumerate(as_list(fm.get("verified")))
+                        if isinstance(v, dict) and v.get("by") and to_instant(v.get("at")) is not None]
+                if lost:
+                    findings.append(Finding("warning", rel, "`generated` has no valid `at`, so no verification event is current and "
+                                            f"the concept is unverified: {', '.join(lost)} do not count — add `generated.at` "
+                                            "(§7.1, v0.6.1)"))
             for where, actor in actors_of(fm):
                 if str(actor).startswith(BAD_ACTOR_PREFIXES):
                     findings.append(Finding("warning", rel, f"{where} `{actor}` is not OKF's actor convention — use `<producer>/<version>`, "
@@ -1756,7 +1781,10 @@ def resolve_main(fed_path: Path, from_ns: str, from_concept: str, to: str) -> in
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Validate an AI-XF bundle (v0.6; OKF v0.3 compatible).")
+    okf = ".".join(map(str, OKF_TARGET))
+    ap = argparse.ArgumentParser(description=f"Validate an AI-XF bundle (v{AI_XF_VERSION}; OKF v{okf} compatible).")
+    ap.add_argument("--version", action="version",
+                    version=f"ai-xf-validate: AI-XF v{AI_XF_VERSION}, built on OKF v{okf}")
     ap.add_argument("bundle", type=Path, help="path to the bundle directory")
     ap.add_argument("--level", type=int, default=2, choices=[0, 1, 2, 3],
                     help="highest conformance level to check (default 2)")

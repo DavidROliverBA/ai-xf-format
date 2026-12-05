@@ -272,6 +272,14 @@ sound ones and accepted none of 124 that the sources do not mention. The gate th
 13, 3, then 6 exploits with the code in hand, and none from the documents alone in the last two rounds. The serious one left is that an agent can
 choose which sources its note is checked against. **Decision: nothing is proposed for the spec until round 4.**
 
+---
+
+## v0.6.1: `generated` without `at` (2026-12-05)
+
+SPEC §7.1 did not say whether a verification is current when `generated` is present with no `at`, and the reference validator counted every event. v0.6.1 decides it: no event is current, and the validator warns and names the events. Checked with one new test (47 in all, passing under both parsers). Validator output at Level 3 was unchanged on all 15 bundles in `examples/` and `experiments/`. Not yet run on a real bundle that has such a concept.
+
+---
+
 ## Summary and the v0.4 gate
 
 Six planned experiments plus one on real data, one day of agent time, all reproducible from this directory. What they changed in the spec:

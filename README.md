@@ -13,7 +13,7 @@ AI-XF-aware agents read the same files and see more.
 
 | | |
 |---|---|
-| **Spec** | [`SPEC.md`](./SPEC.md) — v0.6 released (one resolution order across bundles, rebased on OKF v0.3) |
+| **Spec** | [`SPEC.md`](./SPEC.md) — v0.6.1 released (one resolution order across bundles, rebased on OKF v0.3; v0.6.1 settles `generated` without `at`) |
 | **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12), canonical form and withheld links (E13–E14), resolution order with an independent implementation (E15), the rebase on OKF v0.3 checked with OKF's own validator (E16); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
 | **Curation policy** (non-normative) | [`CURATOR.md`](./CURATOR.md) — seven rules and four numbers to paste into an agent's instructions |
 | **Worked example** | [`examples/`](./examples/) — passes the validator at Level 3 |
@@ -213,6 +213,7 @@ Validate any bundle:
 python3 tools/ai-xf-validate.py examples/                 # the example bundle
 python3 tools/ai-xf-validate.py path/to/bundle --level 3
 python3 tools/ai-xf-validate.py path/to/bundle --json
+python3 tools/ai-xf-validate.py --version                 # which AI-XF and OKF versions it checks
 python3 tools/ai-xf-validate.py path/to/bundle --stats    # curation health
 python3 tools/ai-xf-validate.py path/to/bundle --level 3 --federation federation.ai-xf.yaml
 python3 tools/ai-xf-validate.py federation.ai-xf.yaml --resolve <namespace> <concept.md> <to>   # how one link resolves
@@ -267,6 +268,9 @@ be a superset of OKF; AI-XF is that superset written down.
   verifications only, `/`-rooted and percent-encoded paths, `superseded_by`,
   bundle metadata, files without `type` are not concepts. Of 15 existing bundles,
   one validator output changed, as intended.
+- **v0.6.1** (2026-12-05): a concept whose `generated` gives no `at` has no
+  current verification and reads as unverified. Found in E17, where the spec
+  text and the validator disagreed.
 
 ## Naming
 
@@ -280,7 +284,7 @@ and v0.4.1), and the validator still reads those spellings.
 
 ## Status
 
-AI-XF v0.6 is a draft designed for backward-compatible growth: it changes how a
+AI-XF v0.6.1 is a draft designed for backward-compatible growth: it changes how a
 name resolves only where the v0.5 text was silent, and follows OKF v0.3's two
 breaking changes (§13). Every v0.4 bundle
 is a valid v0.5 bundle (canonical form is a SHOULD, never a reason to reject),
@@ -289,7 +293,8 @@ remain valid input, with their deprecated fields (`timestamp`,
 `provenance.verified` / `.freshness` / `.reviewed`) read but no longer written.
 A date only is valid again under OKF v0.3, and a date-time with no offset is
 invalid. Under v0.6 a concept verified before its last change
-reads as unverified, so a tier can drop but never rise. See the changelog in
+reads as unverified, and under v0.6.1 so does a concept whose `generated` gives
+no `at`, so a tier can drop but never rise. See the changelog in
 [`SPEC.md`](./SPEC.md) §13.
 
 AI-XF exists to try things ahead of the OKF specification, not to compete with

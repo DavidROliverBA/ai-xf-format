@@ -641,6 +641,49 @@ class OkfV03Alignment(unittest.TestCase):
         self.assertEqual(tiers.get("machine-confirmed"), 1, tiers)
         self.assertTrue(any("needs both `by` and `at`" in m for m in self.msgs(d, "sub/no-at.md")))
 
+    def test_generated_without_at_gives_no_current_event(self):
+        # SPEC §7.1 (v0.6.1): `generated` with no valid `at` -> unverified, with a warning
+        # naming the lost events. No `generated` at all still counts every event (OKF §5.3).
+        import tempfile
+        root = Path(tempfile.mkdtemp(prefix="ai-xf-undated-"))
+        self.addCleanup(shutil.rmtree, root, True)
+        ver = 'verified:\n  - by: "human:ada"\n    at: "2026-06-01T00:00:00Z"\n'
+        files = {"manifest.ai-xf.yaml": "ai-xf: \"0.6\"\nname: u\n",
+                 "undated.md": "---\ntype: Note\nid: undated\ngenerated:\n  by: agent/1\n" + ver + "---\n\nx\n",
+                 "badat.md": ("---\ntype: Note\nid: badat\ngenerated:\n  by: agent/1\n  at: \"not a date\"\n"
+                              + ver + "---\n\nx\n"),
+                 "nogen.md": "---\ntype: Note\nid: nogen\n" + ver + "---\n\nx\n"}
+        write_tree(root, files)
+        for use_pyyaml in (False, True):
+            _, d = run_validator([str(root), "--level", "2", "--stats", "--json"], use_pyyaml=use_pyyaml)
+            tiers = d["stats"]["trust_tiers"]
+            self.assertEqual(tiers.get("unverified"), 2, tiers)
+            self.assertEqual(tiers.get("human-reviewed"), 1, tiers)
+            for name in ("undated.md", "badat.md"):
+                self.assertTrue(any("verified[0] by human:ada do not count" in f["message"]
+                                    for f in d["findings"] if f["file"] == name), d["findings"])
+            self.assertFalse(any("do not count" in f["message"] for f in d["findings"] if f["file"] == "nogen.md"))
+
+    def test_edge_with_unreadable_at_has_no_current_event(self):
+        # SPEC §6.1 (v0.6.1): no `at` counts every event; an `at` that is not a timestamp counts none.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ai_xf_validate", VALIDATOR)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["ai_xf_validate"] = mod
+        spec.loader.exec_module(mod)
+        ver = [{"by": "human:ada", "at": "2026-06-01T00:00:00Z"}]
+        self.assertEqual(mod.edge_trust_tier({"verified": ver}), "human-reviewed")
+        self.assertEqual(mod.edge_trust_tier({"verified": ver, "at": "2026-05-01T00:00:00Z"}), "human-reviewed")
+        self.assertEqual(mod.edge_trust_tier({"verified": ver, "at": "2026-07-01T00:00:00Z"}), "unverified")
+        self.assertEqual(mod.edge_trust_tier({"verified": ver, "at": "not a date"}), "unverified")
+
+    def test_version_flag_matches_the_spec(self):
+        # `--version` names the AI-XF version in SPEC.md's header and the OKF version it builds on.
+        spec = re.search(r"^\*\*Version:\*\* (\S+)", (REPO_ROOT / "SPEC.md").read_text(encoding="utf-8"), re.M).group(1)
+        out = subprocess.run([sys.executable, str(VALIDATOR), "--version"], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0)
+        self.assertEqual(out.stdout.strip(), f"ai-xf-validate: AI-XF v{spec}, built on OKF v0.3")
+
     def test_rooted_and_encoded_paths_resolve_and_mirror(self):
         _, d = self.run_v()
         self.assertEqual(self.msgs(d, "sub/rooted.md"), [])
