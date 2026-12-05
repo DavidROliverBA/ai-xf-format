@@ -59,7 +59,7 @@ would pass for a store that kept everything there. H2 is what rules that out.
 
 ## Next: E17b
 
-1. Say in SPEC §7.1 what `generated` without `at` means, and align the validator.
+1. ~~Say in SPEC §7.1 what `generated` without `at` means, and align the validator.~~ Done in AI-XF v0.6.1 (2026-12-05).
 2. Give stores without exact decimals a rule for money, such as whole pence.
 3. Say in `INTERFACE.md` that `yaml` ends with a newline, and add the missing fraction case.
 4. Consider `key` in the schema.

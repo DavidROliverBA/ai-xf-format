@@ -24,6 +24,7 @@ the numbers land in [`RESULTS.md`](./RESULTS.md).
 | `e15-precedence/` | E15 | Does one written resolution order (aliases, nested bundles, byte order, a declared `precedence`) make every consumer resolve a federation the same way? Pre-registered; all five hypotheses passed, 25 / 25 cases agreed with an independent implementation |
 | `e13-canonical/` | E13 | Can a canonical serialisation make two implementations, and a database, write the same bytes for the same concept? Pre-registered in `PLAN.md`; all six hypotheses passed (192 concepts, two implementations byte-identical) |
 | `e17-schema/` | E17 | Can a schema in the vocabulary files move knowledge between Postgres and Neo4j through AI-XF, with no custom code? Pre-registered; five of eight hypotheses passed, nothing was lost, E17b needed |
+| `e17b-schema/` | E17b | E17's three misses re-run with the fixes in place (v0.6.1, v0.6.2, a `scale` for decimals), DuckDB as a third store, and keys so a database's shape can be rebuilt. Pre-registered 2026-12-05; not yet run |
 | `e19-unattended/` | E19 | Can knowledge be kept without a person in the loop? Three pre-registered rounds: the checker passed every mark, the gate around it did not (6 exploits open) |
 
 Everything here is a fixture, not a product. Re-run with the commands in each

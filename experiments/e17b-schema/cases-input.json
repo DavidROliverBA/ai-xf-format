@@ -1,0 +1,1475 @@
+[
+ {
+  "id": "str-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: hello\n"
+ },
+ {
+  "id": "str-empty",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: \"\"\n"
+ },
+ {
+  "id": "str-null",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: null\n"
+ },
+ {
+  "id": "str-empty-map",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: {}\n"
+ },
+ {
+  "id": "str-number",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: 5\n"
+ },
+ {
+  "id": "str-bool",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: true\n"
+ },
+ {
+  "id": "str-yes",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: yes\n"
+ },
+ {
+  "id": "str-unquoted-date",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: 2026-09-21\n"
+ },
+ {
+  "id": "str-leading-zeros",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: \"007\"\n"
+ },
+ {
+  "id": "str-nul",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: \"a\\0b\"\n"
+ },
+ {
+  "id": "str-lines",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: |\n  one\n  two\n"
+ },
+ {
+  "id": "str-lines-strip",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: |-\n  one\n  two\n"
+ },
+ {
+  "id": "str-lines-keep",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: |+\n  one\n\n"
+ },
+ {
+  "id": "str-in-list",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: [hello]\n"
+ },
+ {
+  "id": "str-values-in",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "values": [
+     "cloud",
+     "on-site"
+    ]
+   }
+  ],
+  "yaml": "f: cloud\n"
+ },
+ {
+  "id": "str-values-out",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "values": [
+     "cloud",
+     "on-site"
+    ]
+   }
+  ],
+  "yaml": "f: moon\n"
+ },
+ {
+  "id": "int-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 5\n"
+ },
+ {
+  "id": "int-whole-float",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 5.0\n"
+ },
+ {
+  "id": "int-exponent",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 1e3\n"
+ },
+ {
+  "id": "int-leading-zero",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 010\n"
+ },
+ {
+  "id": "int-hex",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 0x1F\n"
+ },
+ {
+  "id": "int-fraction",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 5.5\n"
+ },
+ {
+  "id": "int-quoted",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: \"5\"\n"
+ },
+ {
+  "id": "int-bool",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: true\n"
+ },
+ {
+  "id": "int-empty-string",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: \"\"\n"
+ },
+ {
+  "id": "int-largest",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 9007199254740991\n"
+ },
+ {
+  "id": "int-too-large",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 9007199254740992\n"
+ },
+ {
+  "id": "num-fraction",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: 0.5\n"
+ },
+ {
+  "id": "num-whole",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: 5\n"
+ },
+ {
+  "id": "num-small",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: 1e-7\n"
+ },
+ {
+  "id": "num-infinity",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: .inf\n"
+ },
+ {
+  "id": "num-nan",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: .nan\n"
+ },
+ {
+  "id": "num-huge-whole",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: 1e21\n"
+ },
+ {
+  "id": "num-quoted",
+  "fields": [
+   {
+    "name": "f",
+    "type": "number"
+   }
+  ],
+  "yaml": "f: \"0.5\"\n"
+ },
+ {
+  "id": "bool-true",
+  "fields": [
+   {
+    "name": "f",
+    "type": "boolean"
+   }
+  ],
+  "yaml": "f: true\n"
+ },
+ {
+  "id": "bool-capital",
+  "fields": [
+   {
+    "name": "f",
+    "type": "boolean"
+   }
+  ],
+  "yaml": "f: False\n"
+ },
+ {
+  "id": "bool-yes",
+  "fields": [
+   {
+    "name": "f",
+    "type": "boolean"
+   }
+  ],
+  "yaml": "f: yes\n"
+ },
+ {
+  "id": "bool-one",
+  "fields": [
+   {
+    "name": "f",
+    "type": "boolean"
+   }
+  ],
+  "yaml": "f: 1\n"
+ },
+ {
+  "id": "dec-money",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"12.50\"\n"
+ },
+ {
+  "id": "dec-negative",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"-0.10\"\n"
+ },
+ {
+  "id": "dec-unquoted",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: 12.5\n"
+ },
+ {
+  "id": "dec-comma",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"1,250\"\n"
+ },
+ {
+  "id": "dec-exponent",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"1e3\"\n"
+ },
+ {
+  "id": "dec-no-leading-digit",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \".5\"\n"
+ },
+ {
+  "id": "dec-scale",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"12.50\"\n"
+ },
+ {
+  "id": "dec-scale-short",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"12.5\"\n"
+ },
+ {
+  "id": "dec-scale-whole",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"12\"\n"
+ },
+ {
+  "id": "dec-scale-negative",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"-0.10\"\n"
+ },
+ {
+  "id": "dec-scale-zero-amount",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"0.00\"\n"
+ },
+ {
+  "id": "dec-scale-negative-zero",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"-0.00\"\n"
+ },
+ {
+  "id": "dec-scale-leading-zeros",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"007.10\"\n"
+ },
+ {
+  "id": "dec-scale-too-many-digits",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"12.345\"\n"
+ },
+ {
+  "id": "dec-scale-trailing-zero-too-many",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"12.500\"\n"
+ },
+ {
+  "id": "dec-scale-0",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 0
+   }
+  ],
+  "yaml": "f: \"12\"\n"
+ },
+ {
+  "id": "dec-scale-0-fraction",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 0
+   }
+  ],
+  "yaml": "f: \"12.0\"\n"
+ },
+ {
+  "id": "dec-scale-18",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 18
+   }
+  ],
+  "yaml": "f: \"0.000000000000000001\"\n"
+ },
+ {
+  "id": "dec-scale-largest",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"92233720368547758.07\"\n"
+ },
+ {
+  "id": "dec-scale-too-large",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"92233720368547758.08\"\n"
+ },
+ {
+  "id": "dec-scale-smallest",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"-92233720368547758.07\"\n"
+ },
+ {
+  "id": "dec-scale-absent",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal"
+   }
+  ],
+  "yaml": "f: \"12.50\"\n"
+ },
+ {
+  "id": "dec-scale-19",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 19
+   }
+  ],
+  "yaml": "f: \"12.50\"\n"
+ },
+ {
+  "id": "dec-scale-minus-1",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": -1
+   }
+  ],
+  "yaml": "f: \"12.50\"\n"
+ },
+ {
+  "id": "dec-scale-fraction",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2.5
+   }
+  ],
+  "yaml": "f: \"12.50\"\n"
+ },
+ {
+  "id": "dec-scale-string",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": "2"
+   }
+  ],
+  "yaml": "f: \"12.50\"\n"
+ },
+ {
+  "id": "dec-scale-not-conforming",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: 12.5\n"
+ },
+ {
+  "id": "dec-scale-null",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: null\n"
+ },
+ {
+  "id": "int-with-scale",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer",
+    "scale": 2
+   }
+  ],
+  "yaml": "f: 5\n"
+ },
+ {
+  "id": "list-decimals-scale",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "list": true,
+    "scale": 2
+   }
+  ],
+  "yaml": "f: [\"1.10\", \"2\"]\n"
+ },
+ {
+  "id": "list-decimals-scale-one-over",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "list": true,
+    "scale": 2
+   }
+  ],
+  "yaml": "f: [\"1.10\", \"2.005\"]\n"
+ },
+ {
+  "id": "list-decimals-scale-bare",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "list": true,
+    "scale": 2
+   }
+  ],
+  "yaml": "f: \"1.10\"\n"
+ },
+ {
+  "id": "map-decimal-scale",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "decimal",
+      "scale": 2
+     },
+     {
+      "name": "on",
+      "type": "date"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {amount: \"12.50\", on: 2026-09-21}\n"
+ },
+ {
+  "id": "key-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "key": true
+   }
+  ],
+  "yaml": "f: a\n"
+ },
+ {
+  "id": "key-missing",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "key": true
+   }
+  ],
+  "yaml": "g: b\n"
+ },
+ {
+  "id": "key-null",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "key": true
+   }
+  ],
+  "yaml": "f: null\n"
+ },
+ {
+  "id": "key-and-required-missing",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "key": true,
+    "required": true
+   }
+  ],
+  "yaml": "g: b\n"
+ },
+ {
+  "id": "key-wrong-type",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer",
+    "key": true
+   }
+  ],
+  "yaml": "f: \"5\"\n"
+ },
+ {
+  "id": "origin-ignored",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer",
+    "origin": "tier_no"
+   }
+  ],
+  "yaml": "f: 5\n"
+ },
+ {
+  "id": "origin-is-not-the-key",
+  "fields": [
+   {
+    "name": "f",
+    "type": "integer",
+    "origin": "g"
+   }
+  ],
+  "yaml": "g: 5\n"
+ },
+ {
+  "id": "date-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 2026-09-21\n"
+ },
+ {
+  "id": "date-quoted",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: \"2026-09-21\"\n"
+ },
+ {
+  "id": "date-leap",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 2024-02-29\n"
+ },
+ {
+  "id": "date-not-real",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 2023-02-29\n"
+ },
+ {
+  "id": "date-short",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: \"2026-9-1\"\n"
+ },
+ {
+  "id": "date-year-zero",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 0000-01-01\n"
+ },
+ {
+  "id": "date-with-time",
+  "fields": [
+   {
+    "name": "f",
+    "type": "date"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00Z\n"
+ },
+ {
+  "id": "dt-utc",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00Z\n"
+ },
+ {
+  "id": "dt-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00+01:00\n"
+ },
+ {
+  "id": "dt-offset-new-year",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-01-01T00:30:00+01:00\n"
+ },
+ {
+  "id": "dt-zero-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00+00:00\n"
+ },
+ {
+  "id": "dt-fraction",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00.500Z\n"
+ },
+ {
+  "id": "dt-fraction-short",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00.5Z\n"
+ },
+ {
+  "id": "dt-fraction-inner-zero",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00.120Z\n"
+ },
+ {
+  "id": "dt-fraction-all-zero",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00.000Z\n"
+ },
+ {
+  "id": "dt-fraction-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00.25+01:00\n"
+ },
+ {
+  "id": "dt-nanoseconds",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00.123456789Z\n"
+ },
+ {
+  "id": "dt-no-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T08:00:00\n"
+ },
+ {
+  "id": "dt-date-only",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21\n"
+ },
+ {
+  "id": "dt-hour-24",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2026-09-21T24:00:00Z\n"
+ },
+ {
+  "id": "dt-leap-second",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: 2016-12-31T23:59:60Z\n"
+ },
+ {
+  "id": "dt-space",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime"
+   }
+  ],
+  "yaml": "f: \"2026-09-21 08:00:00Z\"\n"
+ },
+ {
+  "id": "list-plain",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [a, b, a]\n"
+ },
+ {
+  "id": "list-empty",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: []\n"
+ },
+ {
+  "id": "list-bare",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: a\n"
+ },
+ {
+  "id": "list-bare-empty",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: \"\"\n"
+ },
+ {
+  "id": "list-empty-item",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [\"\"]\n"
+ },
+ {
+  "id": "list-mixed",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [a, 5]\n"
+ },
+ {
+  "id": "list-null-item",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [a, null]\n"
+ },
+ {
+  "id": "list-nested",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true
+   }
+  ],
+  "yaml": "f: [[a]]\n"
+ },
+ {
+  "id": "list-values-out",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "list": true,
+    "values": [
+     "a"
+    ]
+   }
+  ],
+  "yaml": "f: [a, b]\n"
+ },
+ {
+  "id": "list-datetimes",
+  "fields": [
+   {
+    "name": "f",
+    "type": "datetime",
+    "list": true
+   }
+  ],
+  "yaml": "f: [2026-09-21T08:00:00Z, 2026-09-21T08:00:00+01:00]\n"
+ },
+ {
+  "id": "list-decimals",
+  "fields": [
+   {
+    "name": "f",
+    "type": "decimal",
+    "list": true
+   }
+  ],
+  "yaml": "f: [\"1.10\", \"2.00\"]\n"
+ },
+ {
+  "id": "map-declared",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {on: 2026-09-21, passed: true}\n"
+ },
+ {
+  "id": "map-extra-key",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {on: 2026-09-21, by: jane}\n"
+ },
+ {
+  "id": "map-bad-value",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {on: 2026-09-21, passed: yes}\n"
+ },
+ {
+  "id": "map-null-value",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {on: null, passed: true}\n"
+ },
+ {
+  "id": "map-offset",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {at: 2026-09-21T08:00:00+01:00}\n"
+ },
+ {
+  "id": "map-none-declared",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {by: jane}\n"
+ },
+ {
+  "id": "map-empty",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {}\n"
+ },
+ {
+  "id": "map-scalar",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "on",
+      "type": "date"
+     },
+     {
+      "name": "passed",
+      "type": "boolean"
+     },
+     {
+      "name": "at",
+      "type": "datetime"
+     }
+    ]
+   }
+  ],
+  "yaml": "f: soon\n"
+ },
+ {
+  "id": "map-in-map",
+  "fields": [
+   {
+    "name": "f",
+    "type": "map",
+    "fields": [
+     {
+      "name": "in",
+      "type": "map",
+      "fields": [
+       {
+        "name": "x",
+        "type": "integer"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "yaml": "f: {in: {x: 1}}\n"
+ },
+ {
+  "id": "undeclared",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "yaml": "f: a\ng: b\n"
+ },
+ {
+  "id": "unknown-type",
+  "fields": [
+   {
+    "name": "f",
+    "type": "money"
+   }
+  ],
+  "yaml": "f: 5\n"
+ },
+ {
+  "id": "required-missing",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "required": true
+   }
+  ],
+  "yaml": "g: b\n"
+ },
+ {
+  "id": "required-null",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "required": true
+   }
+  ],
+  "yaml": "f: null\n"
+ },
+ {
+  "id": "required-empty-string",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string",
+    "required": true
+   }
+  ],
+  "yaml": "f: \"\"\n"
+ },
+ {
+  "id": "type-beats-shared",
+  "fields": [
+   {
+    "name": "f",
+    "type": "string"
+   }
+  ],
+  "shared": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: a\n"
+ },
+ {
+  "id": "shared-applies",
+  "fields": [],
+  "shared": [
+   {
+    "name": "f",
+    "type": "integer"
+   }
+  ],
+  "yaml": "f: 5\n"
+ }
+]
