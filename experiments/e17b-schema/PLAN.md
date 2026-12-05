@@ -190,3 +190,26 @@ between the two, so the store does this:
 H2's measure for DuckDB is unchanged: every conforming value is in a native column. A decimal held in the text
 column counts as held, and is reported under "decimals with no declared `scale`, and how each store held them".
 No pass mark changes. If the schema is adopted, §5 gains a sentence for stores whose decimals need a scale.
+
+**2, 2026-12-05, at the freeze and before either holdout was written or opened.** Things settled while writing
+the code, on the corpora E17 had already used:
+
+- **Neo4j questions are asked in units.** The Cypher for the museum (2 of 8 questions) and for holdout B (3 of 6)
+  was rewritten to compare and add whole units, turning the result into pounds only at the end. E17's versions
+  assumed floats. Cypher for holdout C will be written the same way, after it is opened, as E17's was.
+- **DuckDB views and decimals with no scale.** Such a column is text in DuckDB (amendment 1). The H9 view reads
+  it as a decimal with as many places as the longest value in the column, up to 18.
+- **Question 9 of H6** was restated so that one SQL statement runs in both Postgres and DuckDB. Its answer is
+  unchanged. Question 3 follows SPEC §7.1 as of v0.6.1 in all three stores and in the reference answers.
+- **Seen in development, and not corrected:** on holdout B, DuckDB answers 5 of 6 of the source's questions.
+  It divides decimals as floating point, so "which owners still owe money?" lists one owner whose balance is
+  exactly zero. The source's SQL is run unchanged, as H8 requires, so this stands. Holdout B is a regression
+  corpus, so under H8 as registered DuckDB is expected to fail (c), and the "only DuckDB fails" rule applies if
+  nothing else does.
+- **The `via` fault** drops the first pair of the museum's `artwork-artist` rel.
+
+`src/` is frozen at the commit that adds this amendment. `run.sh` on the seen corpora at that commit: every
+concept identical in all four exports (42, 52 and 201); H6 12 of 12 in each store; the museum 8 of 8 in each;
+holdout B 6, 5 and 6 of 6 (Postgres, DuckDB, Neo4j); all five faults caught; 0 of 232 custom names in the
+source; the three existing tools unchanged by the new keys. H4 and H2 have no judge until the independent
+implementation is written.

@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "grown-on",
+      "inverse": "grew",
+      "definition": "The orchard plot the fruit came from.",
+      "from": [
+        "Batch"
+      ],
+      "to": [
+        "Plot"
+      ]
+    },
+    {
+      "name": "made-by",
+      "inverse": "made",
+      "definition": "The person who led the batch.",
+      "from": [
+        "Batch"
+      ],
+      "to": [
+        "Person"
+      ],
+      "max": 1
+    },
+    {
+      "name": "pressed-using",
+      "inverse": "pressed",
+      "definition": "Equipment used for pressing.",
+      "from": [
+        "Batch"
+      ],
+      "to": [
+        "Equipment"
+      ]
+    },
+    {
+      "name": "follows-process",
+      "inverse": "followed-by",
+      "definition": "The method the batch followed.",
+      "from": [
+        "Batch"
+      ],
+      "to": [
+        "Process"
+      ],
+      "max": 2
+    },
+    {
+      "name": "looked-after-by",
+      "inverse": "looks-after",
+      "definition": "Person who keeps a plot or kit in order.",
+      "from": [
+        "Plot",
+        "Equipment"
+      ],
+      "to": [
+        "Person"
+      ],
+      "max": 1
+    },
+    {
+      "name": "planted-with",
+      "inverse": "planted-in",
+      "definition": "A variety growing on a plot.",
+      "from": [
+        "Plot"
+      ],
+      "to": [
+        "Variety"
+      ],
+      "fields": [
+        {
+          "name": "x-cider-trees",
+          "type": "integer",
+          "definition": "Trees of that variety on the plot."
+        }
+      ]
+    },
+    {
+      "name": "bought-from",
+      "inverse": "sold",
+      "definition": "Where an item was bought.",
+      "from": [
+        "Equipment"
+      ],
+      "to": [
+        "Supplier"
+      ],
+      "fields": [
+        {
+          "name": "x-cider-quantity",
+          "type": "number",
+          "definition": "How many were bought."
+        },
+        {
+          "name": "x-cider-unit",
+          "type": "string",
+          "definition": "Unit of the quantity."
+        }
+      ]
+    }
+  ]
+}

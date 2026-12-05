@@ -30,8 +30,9 @@ R = [(a, l["rel"], t, l) for a, (_, ls, _, _) in C.items() for l, t in ls if t i
 out["1"] = [a for a, (f, *_ ) in C.items() if any(str(s.get("resource", "")).startswith("https://internal.example.com/") for s in f.get("sources") or [])]
 out["2"] = [a for a, (f, *_ ) in C.items() if (w := when(f.get("stale_after"))) and w < datetime(2026, 12, 31, tzinfo=timezone.utc)]
 def human(f):
-    g = when((f.get("generated") or {}).get("at")); v = f.get("verified") or []; v = [v] if isinstance(v, dict) else v
-    return any(str(e.get("by", "")).startswith("human:") and when(e.get("at")) and (not f.get("generated") or (g and when(e["at"]) >= g)) for e in v)
+    # SPEC §7.1 as of v0.6.1: with no `generated` every event is current; with one, only events at or after a valid `generated.at`.
+    gen = f.get("generated"); g = when(gen.get("at")) if isinstance(gen, dict) else None; v = f.get("verified") or []; v = [v] if isinstance(v, dict) else v
+    return any(isinstance(e, dict) and str(e.get("by", "")).startswith("human:") and when(e.get("at")) and (gen is None or (g and when(e["at"]) >= g)) for e in v)
 out["3"] = [a for a, (f, *_ ) in C.items() if human(f)]
 out["4"] = [f"{a} {t}" for a, r, t, l in R if r == "contradicts" and l.get("state", "open") == "open"]
 out["5"] = [a for a, r, t, _ in R if r == "depends-on" and t == "example-payments/orders-table"]

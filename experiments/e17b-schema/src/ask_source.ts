@@ -1,6 +1,7 @@
 // H8 (c) and H9: the source database's own questions, asked of the final Postgres and of DuckDB through views built
 // from the bundle alone (views.ts), and of Neo4j in Cypher.
 //   bun ask_source.ts <source url> <final pg url> <neo url> <duckdb file> <queries.sql> <cypher json>
+// With DROP_VIA=<rel name> the first `via` pair of that rel is left out before the views are built: the sensitivity check for H9.
 import { SQL } from "bun";
 import { open } from "./duck";
 import { cypher } from "./neo";
@@ -9,7 +10,12 @@ const [src, fin, neo, duckFile, file, cyFile] = Bun.argv.slice(2) as [string, st
 const a = new SQL(src, { max: 1 }), b = new SQL(fin, { max: 1 }), run = cypher(neo), d = await open(duckFile);
 await a.unsafe("set timezone = 'UTC'"); await b.unsafe("set timezone = 'UTC'");
 const pgSql = { all: async (q: string) => (await b.unsafe(q)).map((r: any) => Object.values(r)), run: (q: string) => b.unsafe(q) };
-const filesOf = async (rows: any[][]) => new Map<string, Uint8Array>(rows.map(([p, x]) => [p, Buffer.from(x, "base64")]));
+const drop = process.env.DROP_VIA;
+const filesOf = async (rows: any[][]) => {
+  const m = new Map<string, Uint8Array>(rows.map(([p, x]) => [p, Buffer.from(x, "base64")]));
+  if (drop) for (const [p, b] of m) if (p.endsWith("vocab/rels.json")) { const j = JSON.parse(new TextDecoder().decode(b)), r = j.values.find((v: any) => v.name === drop); if (r?.via?.length) { r.via.shift(); m.set(p, new TextEncoder().encode(JSON.stringify(j))); } }
+  return m;
+};
 const made = await build(pgSql, await filesOf(await pgSql.all("select path, encode(data, 'base64') from files")), "pg");
 const madeDuck = await build(d, await filesOf(await d.all("select path, to_base64(data) from files")), "duck");
 await b.unsafe("set search_path = again"); await d.run("use again");

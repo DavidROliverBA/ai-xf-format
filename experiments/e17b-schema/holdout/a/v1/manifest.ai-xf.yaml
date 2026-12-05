@@ -1,0 +1,12 @@
+ai-xf: "0.6"
+name: thornwick-cider
+namespace: thornwick-cider
+description: Notes of the Thornwick Hollow cider co-op on orchards, batches and methods.
+producer: human:tamsin-ferreby
+generated: 2025-12-15T10:00:00Z
+conformance: 3
+vocabularies:
+  types: vocab/types.json
+  rels: vocab/rels.json
+counts:
+  concepts: 42
