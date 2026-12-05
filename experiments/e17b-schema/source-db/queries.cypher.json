@@ -1,0 +1,10 @@
+{
+ "q1": "MATCH (a:artwork) WHERE a.`x-museum-value_gbp` > 1000 * 100 RETURN a.`x-museum-accession` AS x ORDER BY x",
+ "q2": "MATCH (a:artwork) WHERE a.`x-museum-on_display` WITH sum(a.`x-museum-value_gbp`) AS p RETURN toString(p / 100) + '.' + right('0' + toString(p % 100), 2)",
+ "q3": "MATCH (e:exhibition)-[x:`exhibition-artwork`]->(a:artwork) WHERE e.`x-museum-name` = 'Tides' RETURN a.`x-museum-accession`, x.`x-museum-position` AS p, x.`x-museum-label` ORDER BY p",
+ "q4": "MATCH (s:staff)-[:`staff-manager`*1..]->(b:staff) WHERE b.`x-museum-full_name` = 'Ada Quill' RETURN DISTINCT s.`x-museum-full_name` AS x ORDER BY x",
+ "q5": "MATCH (w:artwork)-[:`artwork-artist`]->(:artist)-[:`artist-mentor`*1..]->(r:artist) WHERE r.`x-museum-name` = 'J. Marsh' AND r.`x-museum-born` = 1901 RETURN DISTINCT w.`x-museum-accession` AS x ORDER BY x",
+ "q6": "MATCH (c:condition_report)-[:`condition-report-accession`]->(w:artwork), (c)-[:`condition-report-inspector`]->(s:staff) WHERE c.`x-museum-severity` >= 4 RETURN w.`x-museum-accession` AS x, s.`x-museum-full_name` ORDER BY x, c.`x-museum-seq`",
+ "q7": "MATCH (l:loan)-[:`loan-accession`]->(:artwork)-[:`artwork-gallery`]->(g:gallery)<-[:`loan-from-gallery`]-(l) RETURN l.`x-museum-id` AS x ORDER BY x",
+ "q8": "MATCH (a:artwork) WHERE 'oil' IN a.`x-museum-tags` AND a.`x-museum-scanned_at` < datetime('2026-03-01T09:30:00Z') RETURN a.`x-museum-accession` AS x ORDER BY x"
+}
