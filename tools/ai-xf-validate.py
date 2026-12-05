@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI-XF v0.6.1 reference validator. Compatibility target: OKF v0.3.
+"""AI-XF v0.6.2 reference validator. Compatibility target: OKF v0.3.
 
 Validates an AI-XF bundle against the conformance ladder defined in ../SPEC.md:
 
@@ -104,7 +104,7 @@ ROOT_INDEX_KEYS = ("okf_version", "title", "description", "license")
 # not resolve from its file's directory MAY resolve from the bundle root.
 OKF_TARGET = (0, 3)
 # The AI-XF spec version this validator checks against (SPEC.md header). `--version` prints it.
-AI_XF_VERSION = "0.6.1"
+AI_XF_VERSION = "0.6.2"
 LINK_STATES = {"open", "resolved"}
 OUTCOMES = {"superseded", "reconciled", "both-stand"}
 # AI-XF v0.2 actor spellings that deviate from OKF's convention (SPEC §7.3).

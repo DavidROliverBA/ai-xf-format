@@ -65,7 +65,9 @@ def _core_float(loader, node):
 CoreLoader.add_constructor("tag:yaml.org,2002:int", _core_int)
 CoreLoader.add_constructor("tag:yaml.org,2002:float", _core_float)
 
-FM_RE = re.compile(r"\A---[ \t]*\r?\n(?:(.*?)\r?\n)?---[ \t]*(?:\r?\n|\Z)", re.S)
+# The frontmatter text runs up to the closing `---` line and includes the line break before it
+# (Appendix D.1, v0.6.2): a block string that ends the frontmatter depends on that line break.
+FM_RE = re.compile(r"\A---[ \t]*\r?\n((?:.*?\r?\n)?)---[ \t]*(?:\r?\n|\Z)", re.S)
 
 
 def split(text: str):

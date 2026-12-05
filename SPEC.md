@@ -1,9 +1,9 @@
 # AI-XF — AI eXchange Format
 
-**Version:** 0.6.1
+**Version:** 0.6.2
 **Status:** Draft
 **Date:** 2026-12-05
-**Supersedes:** v0.6 (2026-11-28)
+**Supersedes:** v0.6.1 (2026-12-05)
 
 AI-XF is an open, vendor-neutral format for representing curated knowledge so that
 humans and AI agents can produce and consume it without a translation layer. It
@@ -1163,6 +1163,22 @@ Bundles declare the version they target via `manifest.ai-xf.yaml`'s `ai-xf` key.
 Minor versions remain readable by earlier consumers under the permissive rules
 of §11.1.
 
+### Changelog — v0.6.2 (2026-12-05)
+
+**The frontmatter text includes its last line break** (Appendix D.1). The text
+did not say where the frontmatter ends, and both reference canonicalisers cut
+off the line break before the closing `---`. For a block string that ends the
+frontmatter they then disagreed: `tools/ai-xf-canon.py` read `"one\ntwo"` and
+the TypeScript implementation read `"one\ntwo\n"`, giving two canonical files
+and two content hashes for one concept. Found while preparing E17b; it is the
+cause of E17's one disagreement in 87 cases. Both implementations now pass the
+line break to the parser and agree on ten new fixtures
+(`experiments/e13-canonical/fixtures/frontmatter-end/`). All 197 concepts in
+E13's corpus canonicalise exactly as before, since none ended its frontmatter
+with a block string. A concept that does will get a different content hash
+from `ai-xf-canon.py` than it did under v0.6.1. A canonical file never
+contains a block string (D.5), so no canonical file changes. No other change.
+
 ### Changelog — v0.6.1 (2026-12-05)
 
 **`generated` without `at` gives no current verification** (§7.1). v0.6 said an
@@ -1519,6 +1535,21 @@ integer 10; `1:20` is a string; `2026-09-21T08:00:00Z` is a string. Numbers
 compare as JSON numbers (`1.0` equals `1`). Comments, anchors, aliases, tags and
 document markers inside the frontmatter are not data, and a canonical file has
 none.
+
+The **frontmatter text** is everything after the opening `---` line up to the
+closing `---` line, **including the line break before the closing line**
+*(v0.6.2)*. A reader MUST give its YAML parser that line break: the value of a
+block string (`|`, `>`) that ends the frontmatter depends on it. So
+
+```
+---
+note: |
+  one
+  two
+---
+```
+
+holds `note` as `"one\ntwo\n"`, as it would anywhere else in the frontmatter.
 
 ### D.2 File layout
 
