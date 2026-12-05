@@ -1,0 +1,147 @@
+8 bundles in <tmp>/a
+# H4
+127 / 127 agree three ways
+# H1 and H2: hv1
+import pg: 42 concepts, 62 links, 5 files, 10 warnings, 117 ms
+export pg: 47 files, 26 ms
+concepts 42/42 identical, other files 5/5 identical
+import neo: 42 concepts, 62 links, 5 files, 10 warnings, 1842 ms
+export neo: 47 files, 732 ms
+concepts 42/42 identical, other files 5/5 identical
+import duck: 42 concepts, 62 links, 5 files, 10 warnings, 124 ms
+export duck: 47 files, 38 ms
+concepts 42/42 identical, other files 5/5 identical
+import pg: 42 concepts, 62 links, 5 files, 10 warnings, 120 ms
+export pg: 47 files, 26 ms
+concepts 42/42 identical, other files 5/5 identical
+104 records to judge
+pg: declared values in columns 169/169, links as rows or edges 62/62, misplaced 0
+neo: declared values in columns 169/169, links as rows or edges 62/62, misplaced 0, decimals with units held as whole numbers 0/0
+duck: declared values in columns 169/169, links as rows or edges 62/62, misplaced 0, decimals with a scale held as text 0
+# H1 and H2: hv2
+import pg: 52 concepts, 76 links, 5 files, 5 warnings, 113 ms
+export pg: 57 files, 28 ms
+concepts 52/52 identical, other files 5/5 identical
+import neo: 52 concepts, 76 links, 5 files, 5 warnings, 1898 ms
+export neo: 57 files, 753 ms
+concepts 52/52 identical, other files 5/5 identical
+import duck: 52 concepts, 76 links, 5 files, 5 warnings, 56 ms
+export duck: 57 files, 39 ms
+concepts 52/52 identical, other files 5/5 identical
+import pg: 52 concepts, 76 links, 5 files, 5 warnings, 111 ms
+export pg: 57 files, 29 ms
+concepts 52/52 identical, other files 5/5 identical
+128 records to judge
+pg: declared values in columns 220/220, links as rows or edges 76/76, misplaced 0
+neo: declared values in columns 220/220, links as rows or edges 76/76, misplaced 0, decimals with units held as whole numbers 0/0
+duck: declared values in columns 220/220, links as rows or edges 76/76, misplaced 0, decimals with a scale held as text 0
+# H1 and H2: a
+import pg: 201 concepts, 605 links, 32 files, 1 warnings, 196 ms
+export pg: 233 files, 58 ms
+concepts 201/201 identical, other files 32/32 identical
+import neo: 201 concepts, 605 links, 32 files, 1 warnings, 2180 ms
+export neo: 233 files, 630 ms
+concepts 201/201 identical, other files 32/32 identical
+import duck: 201 concepts, 605 links, 32 files, 1 warnings, 109 ms
+export duck: 233 files, 63 ms
+concepts 201/201 identical, other files 32/32 identical
+import pg: 201 concepts, 605 links, 32 files, 1 warnings, 171 ms
+export pg: 233 files, 55 ms
+concepts 201/201 identical, other files 32/32 identical
+806 records to judge
+pg: declared values in columns 214/214, links as rows or edges 605/605, misplaced 0
+neo: declared values in columns 214/214, links as rows or edges 605/605, misplaced 0, decimals with units held as whole numbers 0/0
+duck: declared values in columns 214/214, links as rows or edges 605/605, misplaced 0, decimals with a scale held as text 0
+# H1 and H2: hd
+import pg: 45 concepts, 62 links, 11 files, 19 warnings, 119 ms
+export pg: 56 files, 28 ms
+concepts 45/45 identical, other files 11/11 identical
+import neo: 45 concepts, 62 links, 11 files, 19 warnings, 1714 ms
+export neo: 56 files, 668 ms
+concepts 45/45 identical, other files 11/11 identical
+import duck: 45 concepts, 62 links, 11 files, 19 warnings, 56 ms
+export duck: 56 files, 39 ms
+concepts 45/45 identical, other files 11/11 identical
+import pg: 45 concepts, 62 links, 11 files, 19 warnings, 115 ms
+export pg: 56 files, 29 ms
+concepts 45/45 identical, other files 11/11 identical
+107 records to judge
+pg: declared values in columns 285/285, links as rows or edges 62/62, misplaced 0
+neo: declared values in columns 285/285, links as rows or edges 62/62, misplaced 0, decimals with units held as whole numbers 44/44
+duck: declared values in columns 285/285, links as rows or edges 62/62, misplaced 0, decimals with a scale held as text 2
+# Sensitivity: each of these must report a change
+fault links: 1 made
+concepts 200/201 identical, other files 32/32 identical
+fault verified: 1 made
+concepts 200/201 identical, other files 32/32 identical
+fault offset: 1 made
+concepts 200/201 identical, other files 32/32 identical
+# H6
+q1: 7 answers, Postgres same, DuckDB same, Neo4j same
+q2: 9 answers, Postgres same, DuckDB same, Neo4j same
+q3: 90 answers, Postgres same, DuckDB same, Neo4j same
+q4: 8 answers, Postgres same, DuckDB same, Neo4j same
+q5: 2 answers, Postgres same, DuckDB same, Neo4j same
+q6: 47 answers, Postgres same, DuckDB same, Neo4j same
+q7: 92 answers, Postgres same, DuckDB same, Neo4j same
+q8: 8 answers, Postgres same, DuckDB same, Neo4j same
+q9: 2 answers, Postgres same, DuckDB same, Neo4j same
+q10: 2 answers, Postgres same, DuckDB same, Neo4j same
+q11: 8 answers, Postgres same, DuckDB same, Neo4j same
+q12: 2 answers, Postgres same, DuckDB same, Neo4j same
+Postgres 12/12, DuckDB 12/12, Neo4j 12/12
+# H8 and H9: museum
+import pg: 24 concepts, 34 links, 4 files, 2 warnings, 103 ms
+concepts 24/24 identical, other files 4/4 identical
+values 152/152 the same; foreign keys: source 39, Postgres 39, Neo4j 39, DuckDB 39
+views from the bundle alone: Postgres 8, DuckDB 8
+q1: 2 rows, Postgres same, DuckDB same, Neo4j same
+q2: 1 rows, Postgres same, DuckDB same, Neo4j same
+q3: 3 rows, Postgres same, DuckDB same, Neo4j same
+q4: 3 rows, Postgres same, DuckDB same, Neo4j same
+q5: 2 rows, Postgres same, DuckDB same, Neo4j same
+q6: 2 rows, Postgres same, DuckDB same, Neo4j same
+q7: 2 rows, Postgres same, DuckDB same, Neo4j same
+q8: 1 rows, Postgres same, DuckDB same, Neo4j same
+Postgres 8/8, DuckDB 8/8, Neo4j 8/8
+AI-XF validator — bundle: <tmp>/b1/x1/museum
+PASS at level 3 (0 error(s), 0 warning(s))
+# Sensitivity: a decimal changed must show in H1, and a via pair dropped in H9
+fault decimal: 1 made
+concepts 23/24 identical, other files 4/4 identical
+Postgres 7/8, DuckDB 7/8, Neo4j 8/8
+# H8 and H9: holdout B
+import pg: 218 concepts, 398 links, 4 files, 0 warnings, 143 ms
+concepts 218/218 identical, other files 4/4 identical
+values 1451/1451 the same; foreign keys: source 398, Postgres 398, Neo4j 398, DuckDB 398
+views from the bundle alone: Postgres 10, DuckDB 10
+q1: 3 rows, Postgres same, DuckDB same, Neo4j same
+q2: 5 rows, Postgres same, DuckDB same, Neo4j same
+q3: 3 rows, Postgres same, DuckDB same, Neo4j same
+q4: 8 rows, Postgres same, DuckDB DIFFERENT, Neo4j same
+   duck [8,"Caspian Holloway",0] wanted undefined
+q5: 5 rows, Postgres same, DuckDB same, Neo4j same
+q6: 8 rows, Postgres same, DuckDB same, Neo4j same
+Postgres 6/6, DuckDB 5/6, Neo4j 6/6
+PASS at level 3 (0 error(s), 0 warning(s))
+# H8 and H9: holdout C
+import pg: 226 concepts, 265 links, 4 files, 0 warnings, 130 ms
+concepts 226/226 identical, other files 4/4 identical
+values 1164/1164 the same; foreign keys: source 277, Postgres 277, Neo4j 277, DuckDB 277
+views from the bundle alone: Postgres 10, DuckDB 10
+q1: 7 rows, Postgres same, DuckDB same, Neo4j same
+q2: 3 rows, Postgres same, DuckDB same, Neo4j same
+q3: 1 rows, Postgres same, DuckDB same, Neo4j same
+q4: 3 rows, Postgres same, DuckDB same, Neo4j same
+q5: 7 rows, Postgres same, DuckDB same, Neo4j same
+q6: 7 rows, Postgres same, DuckDB same, Neo4j same
+q7: 7 rows, Postgres same, DuckDB same, Neo4j same
+q8: 4 rows, Postgres same, DuckDB same, Neo4j same
+Postgres 8/8, DuckDB 8/8, Neo4j 8/8
+PASS at level 3 (0 error(s), 0 warning(s))
+# H5
+validator: identical (46880 bytes)
+donotes: identical (14000 bytes)
+longview: identical (11945 bytes)
+# H3
+337 custom names, 1 found in the source [ "by" ]

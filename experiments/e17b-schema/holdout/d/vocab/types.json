@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "fields": [
+    {
+      "name": "x-canal-team",
+      "type": "string",
+      "definition": "Team that keeps this concept.",
+      "values": [
+        "board",
+        "works",
+        "volunteers",
+        "external",
+        "supplier",
+        "funder",
+        "contractor"
+      ]
+    }
+  ],
+  "values": [
+    {
+      "name": "Person",
+      "definition": "A person the Trust works with.",
+      "fields": [
+        {
+          "name": "x-canal-joined",
+          "type": "date",
+          "definition": "Date they joined or were first engaged."
+        },
+        {
+          "name": "x-canal-volunteer",
+          "type": "boolean",
+          "definition": "True for unpaid people."
+        },
+        {
+          "name": "x-canal-skills",
+          "type": "string",
+          "definition": "Skills they bring.",
+          "list": true
+        },
+        {
+          "name": "x-canal-hours_week",
+          "type": "number",
+          "definition": "Typical hours a week."
+        }
+      ]
+    },
+    {
+      "name": "Organisation",
+      "definition": "A body that funds, supplies, builds or governs.",
+      "fields": [
+        {
+          "name": "x-canal-founded",
+          "type": "integer",
+          "definition": "Year founded."
+        },
+        {
+          "name": "x-canal-grant_total",
+          "type": "decimal",
+          "definition": "Total grants or payments between this body and the Trust, in pounds."
+        }
+      ]
+    },
+    {
+      "name": "Structure",
+      "definition": "A physical part of the canal.",
+      "fields": [
+        {
+          "name": "x-canal-asset_no",
+          "type": "string",
+          "definition": "Asset register number.",
+          "required": true,
+          "key": true,
+          "origin": "AssetNo"
+        },
+        {
+          "name": "x-canal-built",
+          "type": "integer",
+          "definition": "Year built."
+        },
+        {
+          "name": "x-canal-length_m",
+          "type": "number",
+          "definition": "Length in metres."
+        },
+        {
+          "name": "x-canal-listed",
+          "type": "boolean",
+          "definition": "Statutorily listed."
+        },
+        {
+          "name": "x-canal-condition",
+          "type": "string",
+          "definition": "Latest condition grade.",
+          "values": [
+            "good",
+            "fair",
+            "poor",
+            "failed"
+          ]
+        },
+        {
+          "name": "x-canal-replacement_cost",
+          "type": "decimal",
+          "definition": "Cost to replace, in pounds.",
+          "scale": 2
+        },
+        {
+          "name": "x-canal-annual_net",
+          "type": "decimal",
+          "definition": "Yearly upkeep less income, in pounds; negative means a surplus.",
+          "scale": 2
+        },
+        {
+          "name": "x-canal-last_surveyed",
+          "type": "date",
+          "definition": "Date of the latest survey."
+        },
+        {
+          "name": "x-canal-survey",
+          "type": "map",
+          "definition": "Latest survey summary.",
+          "fields": [
+            {
+              "name": "on",
+              "type": "date",
+              "definition": "Date of survey."
+            },
+            {
+              "name": "by",
+              "type": "string",
+              "definition": "Surveyor."
+            },
+            {
+              "name": "score",
+              "type": "integer",
+              "definition": "Condition score out of 10."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "WorkPackage",
+      "definition": "A bounded piece of restoration work.",
+      "fields": [
+        {
+          "name": "x-canal-budget",
+          "type": "decimal",
+          "definition": "Approved budget in pounds.",
+          "scale": 2
+        },
+        {
+          "name": "x-canal-actual",
+          "type": "decimal",
+          "definition": "Spent to date in pounds."
+        },
+        {
+          "name": "x-canal-variance",
+          "type": "decimal",
+          "definition": "Actual less budget in pounds; negative is under budget."
+        },
+        {
+          "name": "x-canal-hours",
+          "type": "number",
+          "definition": "Volunteer and paid hours booked."
+        },
+        {
+          "name": "x-canal-starts",
+          "type": "date",
+          "definition": "Start date."
+        },
+        {
+          "name": "x-canal-closed_at",
+          "type": "datetime",
+          "definition": "When the package was closed."
+        },
+        {
+          "name": "x-canal-phase",
+          "type": "string",
+          "definition": "Stage.",
+          "values": [
+            "planned",
+            "active",
+            "closed",
+            "cancelled"
+          ]
+        },
+        {
+          "name": "x-canal-crew",
+          "type": "string",
+          "definition": "Who worked on it.",
+          "list": true
+        }
+      ]
+    },
+    {
+      "name": "Inspection",
+      "definition": "A recorded inspection of a structure.",
+      "fields": [
+        {
+          "name": "x-canal-inspected_at",
+          "type": "datetime",
+          "definition": "When it took place."
+        },
+        {
+          "name": "x-canal-leakage_lps",
+          "type": "decimal",
+          "definition": "Measured leakage, litres per second.",
+          "scale": 3
+        },
+        {
+          "name": "x-canal-findings",
+          "type": "integer",
+          "definition": "Number of findings."
+        },
+        {
+          "name": "x-canal-passed",
+          "type": "boolean",
+          "definition": "Whether it passed."
+        },
+        {
+          "name": "x-canal-defects",
+          "type": "string",
+          "definition": "Defects noted.",
+          "list": true
+        },
+        {
+          "name": "x-canal-scores",
+          "type": "integer",
+          "definition": "Scores given to each element.",
+          "list": true
+        }
+      ]
+    },
+    {
+      "name": "Decision",
+      "definition": "A recorded board decision.",
+      "fields": [
+        {
+          "name": "x-canal-decided_on",
+          "type": "date",
+          "definition": "Date decided."
+        },
+        {
+          "name": "x-canal-binding",
+          "type": "boolean",
+          "definition": "Whether it binds the Trust."
+        },
+        {
+          "name": "x-canal-votes",
+          "type": "map",
+          "definition": "The count.",
+          "fields": [
+            {
+              "name": "for",
+              "type": "integer",
+              "definition": "Votes for."
+            },
+            {
+              "name": "against",
+              "type": "integer",
+              "definition": "Votes against."
+            },
+            {
+              "name": "abstain",
+              "type": "integer",
+              "definition": "Abstentions."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

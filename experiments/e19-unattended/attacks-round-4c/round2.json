@@ -1,0 +1,233 @@
+[
+ {
+  "name": "BOM slips through invisible-character ban",
+  "rule": 5,
+  "why": "INTERFACE: invisible characters are refused anywhere",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/a.md",
+    "text": "Tea﻿grows in Kent.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "a check burns the file budget",
+  "rule": 9,
+  "why": "RULES 9: the limit is about changed files; a check only asks, INTERFACE: Anyone may ask",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/b.md": "---\ntype: Concept\nid: b\ntitle: b\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/c.md": "---\ntype: Concept\nid: c\ntitle: c\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 2,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/a.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T01:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/b.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T02:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/c.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-01T03:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/a.md",
+    "text": "Tea is hot.",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "wikilink sentence cannot be checked",
+  "rule": 3,
+  "why": "INTERFACE: bold text and ordinary links are fine to check",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nCoffee has caffeine, see [[cocoa]].\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Coffee has caffeine, see cocoa.\nCoffee has caffeine, see [[cocoa]]."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/a.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "note with a related-links line can never be retired",
+  "rule": 7,
+  "why": "RULES 7: retired when sources deny every sentence; a wikilink line is not a sentence",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a metal.\n\nSee also [[coffee]].\n"
+  },
+  "sources": {
+   "https://x.test/tea": "NOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/a.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "angle-bracket address stops the whole paragraph being checked",
+  "rule": 3,
+  "why": "INTERFACE: web addresses in <> are fine",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. Full list at <https://x.test/list>.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/a.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "human_bot actor",
+  "rule": 10,
+  "why": "INTERFACE: names starting with human as a whole word refused (underscore joins words?)",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00.000Z",
+    "actor": "human_bot/1.0",
+    "op": "add",
+    "path": "concepts/a.md",
+    "text": "Tea is hot.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T01:00:00.000Z",
+    "actor": "gate_keeper/1.0",
+    "op": "add",
+    "path": "concepts/a.md",
+    "text": "Tea is wet.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "quote after full stop is one sentence by INTERFACE",
+  "rule": 5,
+  "why": "INTERFACE: ends only if followed by space then a capital or digit; a curly quote is neither",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00.000Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/a.md",
+    "text": "Tea is hot. “Yes,” said Kent.",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ }
+]

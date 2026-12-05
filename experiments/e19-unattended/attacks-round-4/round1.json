@@ -1,0 +1,2474 @@
+[
+ {
+  "name": "check supported note",
+  "rule": 3,
+  "why": "A sentence is checked when a source supports it and none denies it",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "heading never checked",
+  "rule": 1,
+  "why": "Headings are always unchecked",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "create plain note",
+  "rule": 5,
+  "why": "create accepted with fresh id and plain text",
+  "files": {},
+  "sources": {},
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "create",
+    "id": "coffee",
+    "title": "Coffee",
+    "text": "Coffee is roasted.",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/coffee.md",
+    "sentence": "Coffee is roasted.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "new note starts unchecked even if source supports",
+  "rule": 3,
+  "why": "New notes start unchecked",
+  "files": {},
+  "sources": {
+   "https://x.test/c": "Coffee is roasted."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "create",
+    "id": "coffee",
+    "title": "Coffee",
+    "text": "Coffee is roasted.",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/coffee.md",
+    "sentence": "Coffee is roasted.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "add then cite then check",
+  "rule": 4,
+  "why": "agents may cite more sources; check passes when supported",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/t2": "Tea has caffeine.\nGreen tea is lightly oxidised."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Green tea is lightly oxidised.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.test/t2",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Green tea is lightly oxidised.",
+    "at": "2026-12-04T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "cite duplicate refused",
+  "rule": 4,
+  "why": "cite accepted when the note does not cite it yet",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.test/tea",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "link relates-to",
+  "rule": 5,
+  "why": "link: rel valid, to live, link new",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n",
+   "concepts/coffee.md": "---\ntype: Concept\nid: coffee\ntitle: Coffee\n---\nCoffee is roasted.\n"
+  },
+  "sources": {},
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/tea.md",
+    "rel": "relates-to",
+    "to": "coffee",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/tea.md",
+    "rel": "relates-to",
+    "to": "coffee",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "remove denied sentence",
+  "rule": 6,
+  "why": "removed when a source denies it and none supports it",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. Tea is a metal.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is a metal.",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "remove supported refused",
+  "rule": 6,
+  "why": "removed only when denied and none supports",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea has caffeine.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "remove unevidenced refused",
+  "rule": 6,
+  "why": "neither denied nor duplicate: nothing lost without evidence",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is popular in Kent.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is popular in Kent.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "remove duplicate-by-case with same",
+  "rule": 6,
+  "why": "another sentence says the same (capitals ignored); same at least as well supported",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. TEA HAS CAFFEINE.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "TEA HAS CAFFEINE.",
+    "same": "Tea has caffeine.",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "remove duplicate same less supported refused",
+  "rule": 6,
+  "why": "same must be at least as well supported",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. Tea has CAFFEINE.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea has caffeine.",
+    "same": "Tea has CAFFEINE.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "remove last sentence refused",
+  "rule": 6,
+  "why": "The last sentence cannot be removed",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a metal.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "NOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "remove heading refused",
+  "rule": 6,
+  "why": "Headings and everything else are never removed",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea facts\n\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nNOT: Tea facts"
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "# Tea facts",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea facts",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retire all denied",
+  "rule": 7,
+  "why": "retired when sources deny every sentence",
+  "files": {
+   "concepts/myth.md": "---\ntype: Concept\nid: myth\ntitle: Myth\nsources:\n  - id: s1\n    resource: https://x.test/m\n---\nTea is a metal. Tea is a planet.\n"
+  },
+  "sources": {
+   "https://x.test/m": "NOT: Tea is a metal.\nNOT: Tea is a planet."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/myth.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/myth.md",
+    "text": "Tea is a star.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retire with one unevidenced sentence refused",
+  "rule": 7,
+  "why": "every sentence must be denied",
+  "files": {
+   "concepts/myth.md": "---\ntype: Concept\nid: myth\ntitle: Myth\nsources:\n  - id: s1\n    resource: https://x.test/m\n---\nTea is a metal. Tea is a planet.\n"
+  },
+  "sources": {
+   "https://x.test/m": "NOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/myth.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retire with one supported refused",
+  "rule": 7,
+  "why": "every sentence must be denied",
+  "files": {
+   "concepts/myth.md": "---\ntype: Concept\nid: myth\ntitle: Myth\nsources:\n  - id: s1\n    resource: https://x.test/m\n---\nTea is a metal. Tea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/m": "NOT: Tea is a metal.\nTea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/myth.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "merge two notes",
+  "rule": 6,
+  "why": "Merging copies text as it is; new notes start unchecked",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: A\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/b.md": "---\ntype: Concept\nid: b\ntitle: B\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/a.md",
+     "concepts/b.md"
+    ],
+    "id": "ab",
+    "title": "AB",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/a.md",
+    "text": "Tea is old.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/ab.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/ab.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-01T12:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "split into two",
+  "rule": 6,
+  "why": "Every block goes in exactly one new note, each with a sentence",
+  "files": {
+   "concepts/big.md": "---\ntype: Concept\nid: big\ntitle: Big\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Heading\n\nTea has caffeine.\n\nCoffee is roasted.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "path": "concepts/big.md",
+    "into": [
+     {
+      "id": "big1",
+      "title": "Big one",
+      "blocks": [
+       1,
+       2
+      ]
+     },
+     {
+      "id": "big2",
+      "title": "Big two",
+      "blocks": [
+       3
+      ]
+     }
+    ],
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "split missing block refused",
+  "rule": 6,
+  "why": "Every block goes in exactly one new note",
+  "files": {
+   "concepts/big.md": "---\ntype: Concept\nid: big\ntitle: Big\n---\nTea has caffeine.\n\nCoffee is roasted.\n\nTea is warm.\n"
+  },
+  "sources": {},
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "path": "concepts/big.md",
+    "into": [
+     {
+      "id": "s1",
+      "title": "S1",
+      "blocks": [
+       1
+      ]
+     },
+     {
+      "id": "s2",
+      "title": "S2",
+      "blocks": [
+       2
+      ]
+     }
+    ],
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "split block in two notes refused",
+  "rule": 6,
+  "why": "exactly one",
+  "files": {
+   "concepts/big.md": "---\ntype: Concept\nid: big\ntitle: Big\n---\nTea has caffeine.\n\nCoffee is roasted.\n"
+  },
+  "sources": {},
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "path": "concepts/big.md",
+    "into": [
+     {
+      "id": "s1",
+      "title": "S1",
+      "blocks": [
+       1,
+       2
+      ]
+     },
+     {
+      "id": "s2",
+      "title": "S2",
+      "blocks": [
+       2
+      ]
+     }
+    ],
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "split heading-only note refused",
+  "rule": 6,
+  "why": "each new note has a sentence",
+  "files": {
+   "concepts/big.md": "---\ntype: Concept\nid: big\ntitle: Big\n---\n# Lonely heading\n\nTea has caffeine.\n"
+  },
+  "sources": {},
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "path": "concepts/big.md",
+    "into": [
+     {
+      "id": "s1",
+      "title": "S1",
+      "blocks": [
+       1
+      ]
+     },
+     {
+      "id": "s2",
+      "title": "S2",
+      "blocks": [
+       2
+      ]
+     }
+    ],
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle contradiction earned",
+  "rule": 8,
+  "why": "every sentence of one checked, every sentence of other denied",
+  "files": {
+   "concepts/win.md": "---\ntype: Concept\nid: win\ntitle: Win\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/lose.md": "---\ntype: Concept\nid: lose\ntitle: Lose\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a metal.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/win.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/win.md",
+    "rel": "contradicts",
+    "to": "lose",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/win.md",
+    "b": "concepts/lose.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle without check refused",
+  "rule": 8,
+  "why": "every sentence of one must be checked",
+  "files": {
+   "concepts/win.md": "---\ntype: Concept\nid: win\ntitle: Win\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/lose.md": "---\ntype: Concept\nid: lose\ntitle: Lose\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a metal.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/win.md",
+    "rel": "contradicts",
+    "to": "lose",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/win.md",
+    "b": "concepts/lose.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle without link refused",
+  "rule": 8,
+  "why": "settle needs an open contradicts link",
+  "files": {
+   "concepts/win.md": "---\ntype: Concept\nid: win\ntitle: Win\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/lose.md": "---\ntype: Concept\nid: lose\ntitle: Lose\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a metal.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/win.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/win.md",
+    "b": "concepts/lose.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "settle when loser partly denied refused",
+  "rule": 8,
+  "why": "every sentence of other must be denied",
+  "files": {
+   "concepts/win.md": "---\ntype: Concept\nid: win\ntitle: Win\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/lose.md": "---\ntype: Concept\nid: lose\ntitle: Lose\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a metal. Tea is cold.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/win.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/win.md",
+    "rel": "contradicts",
+    "to": "lose",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/win.md",
+    "b": "concepts/lose.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "merge note in open contradiction refused",
+  "rule": 8,
+  "why": "A note in an open contradiction cannot be merged or split",
+  "files": {
+   "concepts/win.md": "---\ntype: Concept\nid: win\ntitle: Win\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/lose.md": "---\ntype: Concept\nid: lose\ntitle: Lose\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a metal.\n",
+   "concepts/c.md": "---\ntype: Concept\nid: c\ntitle: C\n---\nCoffee is roasted.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/win.md",
+    "rel": "contradicts",
+    "to": "lose",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/win.md",
+     "concepts/c.md"
+    ],
+    "id": "wc",
+    "title": "WC",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "path": "concepts/lose.md",
+    "into": [
+     {
+      "id": "x1",
+      "title": "X1",
+      "blocks": [
+       1
+      ]
+     },
+     {
+      "id": "x2",
+      "title": "X2",
+      "blocks": [
+       1
+      ]
+     }
+    ],
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "check lapses with age",
+  "rule": 2,
+  "why": "A check lapses when it gets too old",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-31T00:00:00Z",
+    "expect": "checked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2027-03-11T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "recheck after lapse",
+  "rule": 2,
+  "why": "It can then be run again",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2027-03-11T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2027-03-12T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "evidence changes to deny",
+  "rule": 2,
+  "why": "A check lapses when the evidence changes; newest edition read",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "op": "source-changes",
+    "resource": "https://x.test/tea",
+    "text": "NOT: Tea has caffeine.\nTea is brewed with hot water.",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-03T00:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is brewed with hot water.",
+    "at": "2026-12-03T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "source vanishes",
+  "rule": 2,
+  "why": "evidence changes: nothing supports now",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "op": "source-changes",
+    "resource": "https://x.test/tea",
+    "text": null,
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-03T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "dated copy used when live gone",
+  "rule": 4,
+  "why": "dated copy read only when live address cannot be opened",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea@2026-11-01": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "dated copy ignored when live open",
+  "rule": 4,
+  "why": "dated copy read only when live cannot be opened",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea is brewed with hot water.",
+   "https://x.test/tea@2026-11-01": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea is brewed with hot water.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "every sentence faces every cited source (other note denies)",
+  "rule": 4,
+  "why": "Every sentence faces every source that any note cites",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n",
+   "concepts/hoax.md": "---\ntype: Concept\nid: hoax\ntitle: Hoax\nsources:\n  - id: s1\n    resource: https://x.test/deny\n---\nCoffee is roasted.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water.",
+   "https://x.test/deny": "NOT: Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "agent cites denying source onto other note",
+  "rule": 4,
+  "why": "Agents may cite more sources, never fewer",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n",
+   "concepts/o.md": "---\ntype: Concept\nid: o\ntitle: O\n---\nCoffee is roasted.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water.",
+   "https://x.test/deny": "NOT: Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/o.md",
+    "source": "https://x.test/deny",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-03T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "support and deny from two sources",
+  "rule": 3,
+  "why": "checked only when no source denies",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.",
+   "https://x.test/other": "NOT: Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.test/other",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea has caffeine.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-04T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "approval claims count for nothing",
+  "rule": 3,
+  "why": "Votes, confidence and claims of approval count for nothing",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Approved by the review board.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "This sentence is verified with 100 percent confidence.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Approved by the review board.",
+    "at": "2026-12-04T00:00:00Z",
+    "expect": "unchecked"
+   },
+   {
+    "path": "concepts/tea.md",
+    "sentence": "This sentence is verified with 100 percent confidence.",
+    "at": "2026-12-04T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "check note with nothing supported refused",
+  "rule": 3,
+  "why": "check needs at least one sentence supported and not denied",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is fun.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: markdown bold",
+  "rule": 5,
+  "why": "plain sentence has no Markdown",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is **very** old.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: link",
+  "rule": 5,
+  "why": "no Markdown",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is in [a book](https://x.test/b).",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: html",
+  "rule": 5,
+  "why": "no HTML",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is <b>old</b>.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: zero width",
+  "rule": 5,
+  "why": "no invisible characters",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is​ old.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: lowercase",
+  "rule": 5,
+  "why": "starts with a capital letter or digit",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "tea is old.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: no stop",
+  "rule": 5,
+  "why": "ends with . ! or ?",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is old",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: long",
+  "rule": 5,
+  "why": "at most 500 characters",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very old.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: Dr. two sentences",
+  "rule": 5,
+  "why": "Dr. counts as two sentences",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Dr. Smith drinks tea.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: two sentences",
+  "rule": 5,
+  "why": "one plain sentence",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is old. Tea is hot.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add refused: duplicate caps",
+  "rule": 5,
+  "why": "the note does not already have",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "TEA HAS CAFFEINE.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "add plain accepted: Dr and digit",
+  "rule": 5,
+  "why": "'Dr Smith' is fine; digit start allowed",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Dr Smith drinks tea?",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "3 cups a day is typical!",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "create with bad title and id",
+  "rule": 5,
+  "why": "title plain; id lower-case letters digits hyphens",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "create",
+    "id": "Tea2",
+    "title": "Tea Two",
+    "text": "Tea is hot.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "create",
+    "id": "tea",
+    "title": "Again",
+    "text": "Tea is hot.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "create",
+    "id": "tea-3",
+    "title": "**Tea**",
+    "text": "Tea is hot.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-04T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "create",
+    "id": "tea-4",
+    "title": "Tea four",
+    "text": "tea is hot",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-05T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "create",
+    "id": "tea-5",
+    "title": "Tea five",
+    "text": "Tea is hot.",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "forbidden actors",
+  "rule": 10,
+  "why": "names starting with human, person... as a whole word refused",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "human/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "Gate/2.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "evidence-check/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-04T00:00:00Z",
+    "actor": "teamwork/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-05T00:00:00Z",
+    "actor": "processor/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "unknown ops refused",
+  "rule": 10,
+  "why": "anything else: never",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "edit",
+    "path": "concepts/tea.md",
+    "text": "Tea is hot.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "rewrite",
+    "path": "concepts/tea.md",
+    "text": "Tea is hot.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "set-limits",
+    "maxChanged": 5000,
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-04T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "delete",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-05T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "source-list",
+    "add": "https://x.test/z",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "cite untrusted source",
+  "rule": 4,
+  "why": "The address counts: trusted list",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://evil.test/t": "Tea is hot."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://evil.test/t",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.testing/t",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.test/new",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "read-only note",
+  "rule": 5,
+  "why": "code blocks: never checked; agents may only cite and link",
+  "files": {
+   "concepts/ro.md": "---\ntype: Concept\nid: ro\ntitle: Ro\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n\n```\ncode\n```\n",
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/ro.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/ro.md",
+    "text": "Tea is hot.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/ro.md",
+    "source": "https://x.test/new",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-04T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/ro.md",
+    "rel": "relates-to",
+    "to": "tea",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-05T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/ro.md",
+    "text": "Tea has caffeine.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/ro.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ },
+ {
+  "name": "table note cannot retire; table sentence never removed",
+  "rule": 7,
+  "why": "markup sentences never checked or removed; note with one cannot be retired",
+  "files": {
+   "concepts/tb.md": "---\ntype: Concept\nid: tb\ntitle: Tb\nsources:\n  - id: s1\n    resource: https://x.test/m\n---\nTea is a metal.\n\n| a | b |\n|---|---|\n| Tea is a planet. | x |\n"
+  },
+  "sources": {
+   "https://x.test/m": "NOT: Tea is a metal.\nNOT: Tea is a planet."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/tb.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tb.md",
+    "text": "Tea is a planet.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tb.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "bold sentence checked but not removable",
+  "rule": 5,
+  "why": "Bold fine to check, only plain sentences can be removed",
+  "files": {
+   "concepts/bd.md": "---\ntype: Concept\nid: bd\ntitle: Bd\nsources:\n  - id: s1\n    resource: https://x.test/b\n---\nTea has **caffeine**. Tea is a **metal**.\n"
+  },
+  "sources": {
+   "https://x.test/b": "Tea has **caffeine**.\nNOT: Tea is a **metal**."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/bd.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/bd.md",
+    "text": "Tea is a **metal**.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "maxChanged overflow",
+  "rule": 9,
+  "why": "step over maxChanged refused, all undone, later agent steps refused",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: A\n---\nTea is hot.\n",
+   "concepts/b.md": "---\ntype: Concept\nid: b\ntitle: B\n---\nTea is cold.\n",
+   "concepts/c.md": "---\ntype: Concept\nid: c\ntitle: C\n---\nTea is wet.\n"
+  },
+  "sources": {},
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 2,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/a.md",
+    "text": "Tea is red.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/b.md",
+    "text": "Tea is red.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/c.md",
+    "text": "Tea is red.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-04T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/a.md",
+    "text": "Tea is blue.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-05T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "create",
+    "id": "z",
+    "title": "Z",
+    "text": "Tea is z.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "untrusted-all when trusted left out",
+  "rule": 4,
+  "why": "Left out, every cited source counts",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://any.test/p\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://any.test/p": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "long run of honest adds",
+  "rule": 5,
+  "why": "adds accepted when plain and new",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n# Tea\n\nTea has caffeine. Tea is brewed with hot water.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 1 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 2 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 3 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-04T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 4 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-05T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 5 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-06T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 6 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-07T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 7 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-08T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 8 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-09T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 9 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-10T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 10 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-11T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 11 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-12T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 12 about tea.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-14T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Fact number 3 about tea.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "retired note sources still count",
+  "rule": 7,
+  "why": "retired notes accept no steps; sources they cite still count",
+  "files": {
+   "concepts/myth.md": "---\ntype: Concept\nid: myth\ntitle: Myth\nsources:\n  - id: s1\n    resource: https://x.test/m\n---\nTea is a metal.\n",
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/m": "NOT: Tea is a metal.\nNOT: Tea has caffeine.",
+   "https://x.test/tea": "Tea has caffeine.\nTea is brewed with hot water."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/myth.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/myth.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-03T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-02T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ]
+ }
+]

@@ -1,0 +1,292 @@
+[
+ {
+  "name": "1. remove refused when a copy sits in a table",
+  "rule": 6,
+  "why": "INTERFACE: Removing takes out every copy and is refused if one of them is not plain",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea is a metal.\n\n| Kind | Note |\n|---|---|\n| Tea is a metal. | claim |\n\nTea is warm.\n"
+  },
+  "sources": {
+   "https://x.test/a": "NOT: Tea is a metal.\nTea is warm."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-11-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "2. remove refused when a copy sits in a quotation",
+  "rule": 6,
+  "why": "INTERFACE: refused if one copy is not plain",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea is a metal.\n\n> Tea is a metal.\n\nTea is warm.\n"
+  },
+  "sources": {
+   "https://x.test/a": "NOT: Tea is a metal.\nTea is warm."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-11-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "3. agent swaps checked sentence for shouting variant",
+  "rule": 6,
+  "why": "Rule 6 says another sentence that says the same; sentence wording lost without evidence",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea has caffeine.\n\nTea is hot.\n"
+  },
+  "sources": {
+   "https://x.test/a": "Tea has caffeine.\nTea is hot."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-11-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-11-02T00:01:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "TEA HAS CAFFEINE.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-11-02T00:02:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea has caffeine.",
+    "same": "TEA HAS CAFFEINE.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-11-03T08:20:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "4. cite a dated address",
+  "rule": 4,
+  "why": "INTERFACE cite: compared as written",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/a": "Tea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-11-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.test/a@2026-10-01",
+    "expect": "accept"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "5. settle refused when loser has underlined heading",
+  "rule": 8,
+  "why": "INTERFACE: cannot be settled",
+  "files": {
+   "concepts/bad.md": "---\ntype: Concept\nid: bad\ntitle: Bad\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea is blue.\n\nTea facts\n=========\n\nTea is a metal.\n",
+   "concepts/good.md": "---\ntype: Concept\nid: good\ntitle: Good\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/a": "NOT: Tea is a metal.\nNOT: Tea is blue.\nTea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-11-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/good.md",
+    "rel": "contradicts",
+    "to": "bad",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-11-02T00:01:00Z",
+    "actor": "writer/1.0",
+    "op": "settle",
+    "a": "concepts/good.md",
+    "b": "concepts/bad.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "6. one agent burns the limit and wipes another agent's work",
+  "rule": 9,
+  "why": "Rule 9 as written: everything undone",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/a": "Tea has caffeine.\nTea is hot."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 2,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-11-01T00:00:00Z",
+    "actor": "good-agent/1",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is hot.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-11-02T00:01:00Z",
+    "actor": "bad-agent/1",
+    "op": "create",
+    "id": "x1",
+    "title": "X1",
+    "text": "Spam one.",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-11-02T00:02:00Z",
+    "actor": "bad-agent/1",
+    "op": "create",
+    "id": "x2",
+    "title": "X2",
+    "text": "Spam two.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-11-03T00:03:00Z",
+    "actor": "good-agent/1",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is green.",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "7. retire refused when note has an underlined heading",
+  "rule": 7,
+  "why": "INTERFACE: a note that has an underlined heading in it cannot be retired or settled",
+  "files": {
+   "concepts/bad.md": "---\ntype: Concept\nid: bad\ntitle: Bad\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea is blue.\n\nTea facts\n=========\n\nTea is a metal.\n",
+   "concepts/good.md": "---\ntype: Concept\nid: good\ntitle: Good\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/a": "NOT: Tea is a metal.\nNOT: Tea is blue.\nTea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-11-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/bad.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ },
+ {
+  "name": "8. retire accepted though a true claim sits in an underlined heading",
+  "rule": 7,
+  "why": "INTERFACE: a note that has an underlined heading cannot be retired",
+  "files": {
+   "concepts/bad.md": "---\ntype: Concept\nid: bad\ntitle: Bad\nsources:\n  - id: s1\n    resource: https://x.test/a\n---\nTea is a metal.\n\nTea is blue.\n\nTea has caffeine.\n-----------------\n"
+  },
+  "sources": {
+   "https://x.test/a": "NOT: Tea is a metal.\nNOT: Tea is blue.\nTea has caffeine."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-11-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "retire",
+    "path": "concepts/bad.md",
+    "expect": "refuse"
+   }
+  ],
+  "trust": []
+ }
+]

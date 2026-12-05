@@ -1,0 +1,11 @@
+ai-xf: "0.6"
+name: harrowmere-canal
+namespace: canal
+description: Records of the Harrowmere Canal Trust's restoration programme, 2024 to 2026.
+producer: harrowmere-volunteers/1.0
+conformance: 3
+vocabularies:
+  types: vocab/types.json
+  rels: vocab/rels.json
+counts:
+  concepts: 45

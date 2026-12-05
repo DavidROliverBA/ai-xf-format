@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "maintained-by",
+      "inverse": "maintains",
+      "definition": "The body that keeps the structure in repair.",
+      "from": [
+        "Structure"
+      ],
+      "to": [
+        "Organisation"
+      ],
+      "max": 1
+    },
+    {
+      "name": "led-by",
+      "inverse": "leads",
+      "definition": "The person accountable for the work.",
+      "from": [
+        "WorkPackage"
+      ],
+      "to": [
+        "Person"
+      ],
+      "max": 1
+    },
+    {
+      "name": "works-on",
+      "inverse": "worked-on-by",
+      "definition": "The structure a package acts on.",
+      "from": [
+        "WorkPackage"
+      ],
+      "to": [
+        "Structure"
+      ]
+    },
+    {
+      "name": "inspects",
+      "inverse": "inspected-in",
+      "definition": "The structure an inspection looked at.",
+      "from": [
+        "Inspection"
+      ],
+      "to": [
+        "Structure"
+      ],
+      "max": 1
+    },
+    {
+      "name": "works-for",
+      "inverse": "employs",
+      "definition": "The organisation a person acts for.",
+      "from": [
+        "Person"
+      ],
+      "to": [
+        "Organisation"
+      ],
+      "max": 1
+    },
+    {
+      "name": "chairs",
+      "inverse": "chaired-by",
+      "definition": "Chairs the organisation.",
+      "from": [
+        "Person"
+      ],
+      "to": [
+        "Organisation"
+      ]
+    },
+    {
+      "name": "decided-in",
+      "inverse": "decides",
+      "definition": "The decision that authorised the work.",
+      "from": [
+        "WorkPackage",
+        "Inspection"
+      ],
+      "to": [
+        "Decision"
+      ]
+    },
+    {
+      "name": "funded-by",
+      "inverse": "funds",
+      "definition": "A funder of a work package, with the amount pledged.",
+      "from": [
+        "WorkPackage"
+      ],
+      "to": [
+        "Organisation"
+      ],
+      "fields": [
+        {
+          "name": "x-canal-amount",
+          "type": "decimal",
+          "definition": "Amount pledged, in pounds.",
+          "scale": 2
+        },
+        {
+          "name": "x-canal-pledged_on",
+          "type": "date",
+          "definition": "Date of the pledge."
+        }
+      ],
+      "origin": "funding_lines"
+    }
+  ]
+}

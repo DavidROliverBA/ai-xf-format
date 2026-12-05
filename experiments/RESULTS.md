@@ -265,6 +265,15 @@ concept in every corpus came back identical, and two databases that were never A
 437 foreign keys. Missed: H4 (86/87, an unclear test instruction), H6 (11/12, SPEC §7.1 does not say what `generated` without
 `at` means) and H8 (13/14 in Neo4j, which has no exact decimals). **Decision: nothing enters the spec until E17b.**
 
+## E17b: the schema with exact amounts, keys and a third store (pre-registered)
+
+**2026-12-05.** Full results in [`e17b-schema/e17b-results.md`](./e17b-schema/e17b-results.md). E17's three misses re-run with
+v0.6.1, v0.6.2 and a `scale` for decimals; DuckDB added as a third store; `key`, `origin` and `via` added so a database's tables
+can be rebuilt from the bundle alone. H1, H2, H4, H5 and H6 pass: every concept identical through Postgres, Neo4j, DuckDB and
+Postgres; 127 of 127 cases agree three ways; 12 of 12 questions in each store. An unseen credit union database handed over all
+1,164 values and 277 foreign keys and answered 8 of 8 of its own questions in each store. Missed by the letter: H3 (1 of 337
+custom names, `by`, is also a standard key) and H9 (DuckDB 21 of 22: it divides decimals as floating point). **Decision: not yet taken.**
+
 ## E19: knowledge that no person checks (pre-registered)
 
 **2026-12-04.** Full results in [`e19-unattended/e19-results.md`](./e19-unattended/e19-results.md). A program caught all 52 altered sentences, rejected 4 of 52
