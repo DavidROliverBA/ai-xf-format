@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI-XF v0.6 reference validator. Compatibility target: OKF v0.3.
+"""AI-XF v0.6.1 reference validator. Compatibility target: OKF v0.3.
 
 Validates an AI-XF bundle against the conformance ladder defined in ../SPEC.md:
 
@@ -531,11 +531,15 @@ def to_date(v):
     return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
 
 
-def current_events(verified, changed_at) -> list[dict]:
+def current_events(verified, changed_at, undated: bool = False) -> list[dict]:
     """Verification events that count (OKF v0.3 §5.2, §5.3): each needs both `by`
     and `at`, and is current when its `at` is at or after `changed_at` (a concept's
     `generated.at`), or when there is no `changed_at` to compare with. Earlier
-    events stay in the file as history; they never give a tier."""
+    events stay in the file as history; they never give a tier. `undated` says the
+    concept has a `generated` with no valid `at`: then no event is current (SPEC
+    §7.1, v0.6.1), because none can be shown to have come after the change."""
+    if undated:
+        return []
     out = []
     for v in as_list(verified):
         if not (isinstance(v, dict) and v.get("by") and v.get("at") not in (None, "")):
@@ -556,12 +560,22 @@ def tier_of(events: list[dict]) -> str:
     return "machine-confirmed"
 
 
+def undated_generated(fm: dict) -> bool:
+    """True when the concept has a `generated` whose `at` is absent or is not a
+    valid timestamp (SPEC §7.1, v0.6.1). A concept with no `generated` at all is
+    not undated: OKF v0.3 §5.3 counts every well-formed event there."""
+    gen = fm.get("generated")
+    if gen is None:
+        return False
+    return not (isinstance(gen, dict) and to_instant(gen.get("at")) is not None)
+
+
 def trust_tier(fm: dict) -> str:
     """A concept's tier from its current verification events only (OKF v0.3 §5.3).
     A concept rewritten after its last check is unverified until checked again."""
     gen = fm.get("generated")
     changed_at = to_instant(gen.get("at")) if isinstance(gen, dict) else None
-    return tier_of(current_events(fm.get("verified"), changed_at))
+    return tier_of(current_events(fm.get("verified"), changed_at, undated_generated(fm)))
 
 
 def has_successor(fm: dict) -> bool:
@@ -1535,6 +1549,13 @@ def validate(bundle: Path, target_level: int, federation: dict | None = None):
                 elif form == "date" and (where == "generated.at" or re.search(r"verified\[\d+\]\.at$", where)):
                     findings.append(Finding("warning", rel, f"`{where}: {shown}` is a date only — write a date-time, because consumers "
                                             "compare `generated.at` with `verified[].at` (OKF v0.3 §5, §5.3)"))
+            if undated_generated(fm):
+                lost = [f"verified[{i}] by {v.get('by')}" for i, v in enumerate(as_list(fm.get("verified")))
+                        if isinstance(v, dict) and v.get("by") and to_instant(v.get("at")) is not None]
+                if lost:
+                    findings.append(Finding("warning", rel, "`generated` has no valid `at`, so no verification event is current and "
+                                            f"the concept is unverified: {', '.join(lost)} do not count — add `generated.at` "
+                                            "(§7.1, v0.6.1)"))
             for where, actor in actors_of(fm):
                 if str(actor).startswith(BAD_ACTOR_PREFIXES):
                     findings.append(Finding("warning", rel, f"{where} `{actor}` is not OKF's actor convention — use `<producer>/<version>`, "
