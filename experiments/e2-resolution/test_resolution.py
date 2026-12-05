@@ -677,6 +677,13 @@ class OkfV03Alignment(unittest.TestCase):
         self.assertEqual(mod.edge_trust_tier({"verified": ver, "at": "2026-07-01T00:00:00Z"}), "unverified")
         self.assertEqual(mod.edge_trust_tier({"verified": ver, "at": "not a date"}), "unverified")
 
+    def test_version_flag_matches_the_spec(self):
+        # `--version` names the AI-XF version in SPEC.md's header and the OKF version it builds on.
+        spec = re.search(r"^\*\*Version:\*\* (\S+)", (REPO_ROOT / "SPEC.md").read_text(encoding="utf-8"), re.M).group(1)
+        out = subprocess.run([sys.executable, str(VALIDATOR), "--version"], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0)
+        self.assertEqual(out.stdout.strip(), f"ai-xf-validate: AI-XF v{spec}, built on OKF v0.3")
+
     def test_rooted_and_encoded_paths_resolve_and_mirror(self):
         _, d = self.run_v()
         self.assertEqual(self.msgs(d, "sub/rooted.md"), [])

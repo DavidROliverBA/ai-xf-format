@@ -213,6 +213,7 @@ Validate any bundle:
 python3 tools/ai-xf-validate.py examples/                 # the example bundle
 python3 tools/ai-xf-validate.py path/to/bundle --level 3
 python3 tools/ai-xf-validate.py path/to/bundle --json
+python3 tools/ai-xf-validate.py --version                 # which AI-XF and OKF versions it checks
 python3 tools/ai-xf-validate.py path/to/bundle --stats    # curation health
 python3 tools/ai-xf-validate.py path/to/bundle --level 3 --federation federation.ai-xf.yaml
 python3 tools/ai-xf-validate.py federation.ai-xf.yaml --resolve <namespace> <concept.md> <to>   # how one link resolves
